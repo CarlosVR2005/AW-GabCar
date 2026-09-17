@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Accesibilidad | Centro de Formación</title>
+    <link rel="stylesheet" href="../../css/stylesheet.css">
+</head>
+<body>
+    <header>
+        <nav>
+            <div class="logo">
+                <img src="../../img/logo.png" alt="Logotipo del centro de formación">
+                <span>Centro de Formación</span>
+            </div>
+            <ul>
+                <li><a href="../../index.html">Inicio</a></li>
+                <li><a href="perfil.html">Perfil</a></li>
+            </ul>
+        </nav>
+    </header>
+    <main>
+        <h1>Configuración de accesibilidad</h1>
+        <fieldset>
+            <legend>Tema</legend>
+            <label><input type="radio" name="tema" value="claro" checked> Claro</label>
+            <label><input type="radio" name="tema" value="oscuro"> Oscuro</label>
+        </fieldset>
+        <fieldset>
+            <legend>Tamaño de fuente</legend>
+            <label><input type="radio" name="fuente" value="normal" checked> Normal</label>
+            <label><input type="radio" name="fuente" value="grande"> Grande</label>
+        </fieldset>
+        <fieldset>
+            <legend>Contraste</legend>
+            <label><input type="checkbox" name="alto-contraste"> Alto contraste</label>
+        </fieldset>
+    </main>
+    <footer>
+        <p>&copy; 2026 Centro de Formación. Práctica Obligatoria - Aplicaciones Web.</p>
+    </footer>
+    <script src="../../js/accesibilidad.js"></script>
+</body>
+</html>
