@@ -1,0 +1,66 @@
+/* ===========================
+   Variables y reset básico
+   =========================== */
+:root {
+    --color-primario: #6a1b1b;
+    --color-secundario: #f4f4f4;
+    --color-texto: #222;
+    --radio-borde: 6px;
+}
+
+body {
+    margin: 0;
+    font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
+    color: var(--color-texto);
+    line-height: 1.5;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+main {
+    flex: 1;
+}
+
+/* ===========================
+   Header / navegación
+   =========================== */
+.navbar-aw {
+    background-color: var(--color-primario);
+}
+
+.navbar-aw .navbar-brand img {
+    height: 40px;
+    width: auto;
+    border-radius: var(--radio-borde);
+}
+
+
+/* ===========================
+   Contenido principal
+   =========================== */
+.hero {
+    background-color: var(--color-secundario);
+    padding: 4rem 0;
+    text-align: center;
+}
+
+.info-general {
+    padding: 3rem 0;
+}
+
+
+/* ===========================
+   Footer
+   =========================== */
+footer {
+    background-color: var(--color-primario);
+    color: white;
+    text-align: center;
+    padding: 1rem;
+}
+
+/* ===========================
+   Responsive (móvil primero)
+   =========================== */
+
