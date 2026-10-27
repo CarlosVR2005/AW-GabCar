@@ -8,8 +8,43 @@
     <link rel="stylesheet" href="../css/stylesheet.css">
 </head>
 <body>
+    <header>
+        <nav class="navbar navbar-expand-md navbar-aw sticky-top shadow-sm" data-bs-theme="dark">
+            <div class="container">
+
+                <a class="navbar-brand d-flex align-items-center gap-2" href="../index.html">
+                    <img src="../img/logo-aw.jpeg" alt="Logotipo del centro de formación">
+                    <span class="d-none d-lg-inline">Centro de Formación</span>
+                </a>
+
+                <button class="navbar-toggler" type="button"
+                        data-bs-toggle="collapse" data-bs-target="#menu"
+                        aria-controls="menu" aria-expanded="false" aria-label="Abrir menú">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse" id="menu">
+                    <ul class="navbar-nav me-auto mb-2 mb-md-0">
+                        <li class="nav-item"><a class="nav-link" href="../index.html">Inicio</a></li>
+                        <li class="nav-item"><a class="nav-link" href="cursos.html">Cursos</a></li>
+                        <li class="nav-item"><a class="nav-link" href="docentes.html">Docentes</a></li>
+                        <li class="nav-item"><a class="nav-link active" aria-current="page" href="aulas.html">Aulas</a></li>
+                    </ul>
+                    <div class="d-flex flex-column flex-md-row gap-2">
+                        <a class="btn btn-outline-light" href="login.html">Iniciar sesión</a>
+                        <a class="btn btn-light" href="registro.html">Registrarse</a>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
     <main class="container">
+        <h1>Aulas</h1>
     </main>
+
+    <footer>
+        <p class="mb-0">&copy; 2026 Centro de Formación. Práctica Obligatoria - Aplicaciones Web.</p>
+    </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
