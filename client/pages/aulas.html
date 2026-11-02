@@ -38,15 +38,61 @@
             </div>
         </nav>
     </header>
+
     <main class="container">
         <h1>Aulas</h1>
         <p class="lead">Consulta las aulas del centro, su capacidad y su ubicación.</p>
+
+        <div class="d-flex flex-column flex-md-row gap-2 align-items-md-center mb-3">
+            <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modal-aula">Añadir aula</button>
+            <label for="buscador" class="visually-hidden">Buscar aulas</label>
+            <input type="search" id="buscador" class="form-control" placeholder="Buscar por nombre o ubicación…">
+            <span id="contador" class="ms-md-auto text-muted" aria-live="polite"></span>
+        </div>
+
+        <p id="sin-resultados" class="alert alert-info d-none">No hay aulas que mostrar.</p>
+        <div id="lista-aulas" class="row"></div>
     </main>
+
+    <!-- Modal para añadir y editar aulas -->
+    <div class="modal fade" id="modal-aula" tabindex="-1" aria-labelledby="modal-aula-titulo" aria-hidden="true">
+        <div class="modal-dialog">
+            <form id="form-aula" class="modal-content" novalidate>
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modal-aula-titulo">Nueva aula</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="aula-nombre" class="form-label">Nombre</label>
+                        <input type="text" class="form-control" name="nombre" id="aula-nombre" aria-describedby="error-aula-nombre" required>
+                        <div id="error-aula-nombre" class="invalid-feedback"></div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="aula-capacidad" class="form-label">Capacidad (personas)</label>
+                        <input type="number" class="form-control" name="capacidad" id="aula-capacidad" min="1" step="1" aria-describedby="error-aula-capacidad" required>
+                        <div id="error-aula-capacidad" class="invalid-feedback"></div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="aula-ubicacion" class="form-label">Ubicación</label>
+                        <input type="text" class="form-control" name="ubicacion" id="aula-ubicacion" aria-describedby="error-aula-ubicacion" required>
+                        <div id="error-aula-ubicacion" class="invalid-feedback"></div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Enviar</button>
+                </div>
+            </form>
+        </div>
+    </div>
 
     <footer>
         <p class="mb-0">&copy; 2026 Centro de Formación. Práctica Obligatoria - Aplicaciones Web.</p>
     </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../js/utils.js"></script>
+    <script src="../js/aulas.js"></script>
 </body>
 </html>

@@ -11,20 +11,38 @@ Permite consultar la oferta de cursos, docentes y aulas, y tendrá registro, ini
 
 ## Estado
 
-Microhito 1: estructura del proyecto y navegación. Todas las páginas existen con la barra de navegación, el pie de página y un título. El contenido y la lógica llegarán en los siguientes microhitos.
+Microhito 2: gestión dinámica de datos en el frontend. Cursos, docentes y aulas se gestionan con arrays de objetos (añadir, buscar, editar y borrar) con validación de formularios en JavaScript. Registro y login con un array de usuarios. Los datos se guardan en `localStorage`, así que sobreviven a la recarga. Todavía no hay servidor.
+
+## Datos guardados (localStorage)
+
+| Clave | Contenido |
+| --- | --- |
+| `aw_cursos` | Array de cursos |
+| `aw_docentes` | Array de docentes |
+| `aw_aulas` | Array de aulas |
+| `aw_usuarios` | Array de usuarios registrados |
+
+Para volver a los datos de ejemplo: `localStorage.clear()` en la consola del navegador y recargar.
+
+Usuarios de ejemplo: `admin@centro.es` / `admin1234` y `alumno@centro.es` / `alumno1234`.
 
 ## Estructura
 
 ```
-AW-web/
+AW-GabCar/
 ├── client/                  Frontend (HTML, CSS y JS, con Bootstrap 5.3 por CDN)
 │   ├── index.html           Portada
 │   ├── css/stylesheet.css   Estilos propios
 │   ├── img/                 Imágenes (logotipo)
-│   ├── js/                  Un script por módulo (cursos.js, auth.js, ...)
+│   ├── js/
+│   │   ├── utils.js         Funciones compartidas (cargarLista, guardarLista, nuevoId, mostrarErroresFormulario)
+│   │   ├── cursos.js        Gestión de cursos (Carlos)
+│   │   ├── docentes.js      Gestión de docentes
+│   │   ├── aulas.js         Gestión de aulas
+│   │   └── auth.js          Registro e inicio de sesión
 │   └── pages/
-│       ├── cursos.html, docentes.html, aulas.html     Páginas públicas
-│       ├── login.html, registro.html                  Acceso
+│       ├── cursos.html, docentes.html, aulas.html     Páginas públicas con gestión dinámica
+│       ├── login.html, registro.html                  Acceso con validación
 │       ├── admin/           Panel de administración
 │       └── alumno/          Área del alumno
 └── server/                  Backend previsto (Node.js + Express + MariaDB)
@@ -33,9 +51,7 @@ AW-web/
 
 ## Cómo ejecutarlo
 
-De momento solo hay frontend estático. Abre `client/index.html` en el navegador (doble clic o con una extensión como Live Server). No hace falta instalar nada.
-
-Todos los enlaces internos son rutas relativas, así que funcionan abriendo los archivos directamente.
+Abre las páginas con **Live Server** (clic derecho > «Open with Live Server» en VS Code). No las abras con doble clic: `localStorage` se comporta distinto con el protocolo `file://`.
 
 ## Páginas
 
