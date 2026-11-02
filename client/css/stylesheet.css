@@ -49,6 +49,9 @@ main {
     padding: 3rem 0;
 }
 
+.card-img-top{
+    height: 180px; object-fit: cover;
+}
 
 /* ===========================
    Footer
@@ -59,8 +62,4 @@ footer {
     text-align: center;
     padding: 1rem;
 }
-
-/* ===========================
-   Responsive (móvil primero)
-   =========================== */
 
