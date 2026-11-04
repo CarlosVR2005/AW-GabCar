@@ -43,8 +43,8 @@ AW-GabCar/
 │   └── pages/
 │       ├── cursos.html, docentes.html, aulas.html     Páginas públicas con gestión dinámica
 │       ├── login.html, registro.html                  Acceso con validación
-│       ├── admin/           Panel de administración
-│       └── alumno/          Área del alumno
+│       ├── admin-*.html     Panel de administración
+│       └── perfil, mis-matriculas, accesibilidad    Área del alumno
 └── server/                  Backend previsto (Node.js + Express + MariaDB)
     └── data/                SQL, diccionario de datos y JSON iniciales
 ```
@@ -58,5 +58,5 @@ Abre las páginas con **Live Server** (clic derecho > «Open with Live Server» 
 | Zona | Páginas |
 |---|---|
 | Pública | `index`, `cursos`, `docentes`, `aulas`, `login`, `registro` |
-| Administración (`pages/admin/`) | `dashboard`, `cursos`, `docentes`, `aulas`, `matriculas`, `usuarios`, `estadisticas`, `importar` |
-| Alumno (`pages/alumno/`) | `perfil`, `mis-matriculas`, `accesibilidad` |
+| Administración (`pages/`, prefijo `admin-`) | `admin-dashboard`, `admin-cursos`, `admin-docentes`, `admin-aulas`, `admin-matriculas`, `admin-usuarios`, `admin-estadisticas`, `admin-importar` |
+| Alumno (`pages/`) | `perfil`, `mis-matriculas`, `accesibilidad` |

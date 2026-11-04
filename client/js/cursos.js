@@ -6,22 +6,13 @@ const cursos_iniciales = [{id: 1, titulo: 'HTML' , descripcion: 'Curso de 8 sesi
 
 const CLAVE_CURSOS = 'aw_cursos';
 
-function cargarCursos() {
-    const textoGuardado = localStorage.getItem(CLAVE_CURSOS);   // un texto JSON, o null si no hay nada
-    const guardados = JSON.parse(textoGuardado);                // JSON.parse(null) devuelve null
-    return guardados ?? [...cursos_iniciales];
-}
-
-function guardarCursos() {
-    localStorage.setItem(CLAVE_CURSOS, JSON.stringify(cursos));
-}
-
-let cursos = cargarCursos();
+// cargarLista, guardarLista, nuevoId y mostrarErroresFormulario vienen de utils.js
+let cursos = cargarLista(CLAVE_CURSOS, cursos_iniciales);
 let busqueda = '';
 let editandoId = null;
 
 const formCurso = document.getElementById('form-curso');
-const buscador = document.getElementById('buscador')
+const buscador = document.getElementById('buscador');
 const listaCursos = document.getElementById('lista-cursos');
 const contador = document.getElementById('contador');
 const sinResultados = document.getElementById('sin-resultados');
@@ -166,35 +157,6 @@ function validarCurso(datos) {
     return errores;
 }
 
-// ===== Feedback: pinta (o limpia) los errores de Bootstrap =====
-function mostrarErrores(errores) {
-    const campos = [formCurso.elements.titulo, formCurso.elements.descripcion, formCurso.elements.foto];
-    let primerCampoConError = null;
-
-    for (const campo of campos) {
-        const mensaje = errores[campo.name];
-        const feedback = campo.nextElementSibling;   // el <div class="invalid-feedback"> de justo debajo
-
-        if (mensaje) {
-            campo.classList.add('is-invalid');
-            campo.setAttribute('aria-invalid', 'true');
-            feedback.textContent = mensaje;
-            if (primerCampoConError === null) {
-                primerCampoConError = campo;
-            }
-        } else {
-            campo.classList.remove('is-invalid');
-            campo.removeAttribute('aria-invalid');
-            feedback.textContent = '';
-        }
-    }
-
-    if (primerCampoConError !== null) {
-        primerCampoConError.focus();
-    }
-}
-
-
 formCurso.addEventListener('submit', (event) => {
     event.preventDefault();
 
@@ -209,7 +171,7 @@ formCurso.addEventListener('submit', (event) => {
     const errores = validarCurso(datos);
 
     // 3. Feedback (si hay errores, paramos aquí)
-    mostrarErrores(errores);
+    mostrarErroresFormulario(formCurso, errores);
     if (Object.keys(errores).length > 0) {
         return;
     }
@@ -217,7 +179,7 @@ formCurso.addEventListener('submit', (event) => {
     // 4. Procesar: modificar el array y volver a pintar
     if (editandoId === null) {
         const nuevoCurso = {
-            id: cursos.reduce((max, c) => Math.max(max, c.id), 0) + 1,
+            id: nuevoId(cursos),
             titulo: datos.titulo,
             descripcion: datos.descripcion,
             foto: datos.foto
@@ -233,7 +195,7 @@ formCurso.addEventListener('submit', (event) => {
         });
     }
 
-    guardarCursos();
+    guardarLista(CLAVE_CURSOS, cursos);
     renderCursos();
     modal.hide();
 });
@@ -246,9 +208,8 @@ formCurso.addEventListener('input', (event) => {
 
 // Al cerrar el modal (Enviar, Cancelar o la X), se deja limpio para la próxima vez
 modalEl.addEventListener('hidden.bs.modal', () => {
-    
     formCurso.reset();
-    mostrarErrores({});
+    mostrarErroresFormulario(formCurso, {});
     editandoId = null;
     tituloModal.textContent = 'Nuevo curso';
     btnGuardar.textContent = 'Enviar';
@@ -280,7 +241,7 @@ function borrarCurso(id) {
     if (!confirm(`¿Borrar el curso "${curso.titulo}"?`)) return;
 
     cursos = cursos.filter(c => c.id !== id);
-    guardarCursos();
+    guardarLista(CLAVE_CURSOS, cursos);
     renderCursos();
 }
 
