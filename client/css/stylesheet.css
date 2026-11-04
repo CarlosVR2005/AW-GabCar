@@ -53,6 +53,16 @@ main {
     height: 180px; object-fit: cover;
 }
 
+.card {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.09);
+    transition: box-shadow 0.25s ease, transform 0.25s ease;
+}
+
+.card:hover {
+    box-shadow: 0 6px 20px rgba(106, 27, 27, 0.18);
+    transform: translateY(-3px);
+}
+
 /* ===========================
    Footer
    =========================== */

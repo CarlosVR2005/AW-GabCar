@@ -160,11 +160,15 @@ if (formLogin) {
         }
 
         // Comparar con el array de usuarios
-        const usuario = usuarios.find(u => u.email === email && u.password === password);
-        if (usuario) {
-            mostrarMensaje(mensajeLogin, 'success', `Bienvenido/a, ${usuario.nombre}.`);
+        const cuentaExiste = usuarios.find(u => u.email === email);
+        if (!cuentaExiste) {
+            mostrarMensaje(mensajeLogin, 'danger', 'No existe ninguna cuenta con ese correo electrónico.');
+            return;
+        }
+        if (cuentaExiste.password === password) {
+            mostrarMensaje(mensajeLogin, 'success', `Bienvenido/a, ${cuentaExiste.nombre}.`);
         } else {
-            mostrarMensaje(mensajeLogin, 'danger', 'Correo o contraseña incorrectos.');
+            mostrarMensaje(mensajeLogin, 'danger', 'La contraseña introducida no es correcta.');
         }
     });
 
