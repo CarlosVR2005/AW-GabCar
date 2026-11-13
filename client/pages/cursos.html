@@ -45,12 +45,18 @@
         </nav>
     </header>
     <main id="contenido" tabindex="-1" class="container">
+        <nav aria-label="Miga de pan" class="mt-3">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="../index.html">Inicio</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Cursos</li>
+            </ol>
+        </nav>
         <h1>Cursos</h1>
 
         <div class="d-flex flex-column flex-md-row gap-2 align-items-md-center mb-3">
             <button type="button" id="btn-nuevo" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modal-curso">Añadir curso</button>
             <label for="buscador" class="visually-hidden">Buscar cursos</label>
-            <input type="search" id="buscador" class="form-control" placeholder="Buscar por nombre o descripción…">
+            <input type="search" id="buscador" class="form-control" placeholder="Buscar curso por nombre…">
             <span id="contador" class="ms-md-auto text-muted" aria-live="polite"></span>
         </div>
 

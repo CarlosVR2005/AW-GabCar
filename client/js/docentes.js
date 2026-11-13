@@ -82,11 +82,8 @@ function crearTarjeta(docente) {
 
 function renderDocentes() {
     const q = busqueda.trim().toLowerCase();
-    const visibles = docentes.filter(d =>
-        nombreCompleto(d).toLowerCase().includes(q) ||
-        d.especialidad.toLowerCase().includes(q) ||
-        d.email.toLowerCase().includes(q)
-    );
+    // Solo se busca por el título de la tarjeta: el nombre completo tiene que empezar por lo escrito
+    const visibles = docentes.filter(d => nombreCompleto(d).toLowerCase().startsWith(q));
 
     const fragmento = document.createDocumentFragment();
     visibles.forEach(docente => fragmento.append(crearTarjeta(docente)));

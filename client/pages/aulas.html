@@ -46,13 +46,19 @@
     </header>
 
     <main id="contenido" tabindex="-1" class="container">
+        <nav aria-label="Miga de pan" class="mt-3">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="../index.html">Inicio</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Aulas</li>
+            </ol>
+        </nav>
         <h1>Aulas</h1>
         <p class="lead">Consulta las aulas del centro, su ubicación, su capacidad y su equipamiento.</p>
 
         <div class="d-flex flex-column flex-md-row gap-2 align-items-md-center mb-3">
             <button type="button" id="btn-nuevo" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modal-aula">Añadir aula</button>
             <label for="buscador" class="visually-hidden">Buscar aulas</label>
-            <input type="search" id="buscador" class="form-control" placeholder="Buscar por nombre, edificio o equipamiento…">
+            <input type="search" id="buscador" class="form-control" placeholder="Buscar aula por nombre…">
             <span id="contador" class="ms-md-auto text-muted" aria-live="polite"></span>
         </div>
 

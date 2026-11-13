@@ -84,11 +84,8 @@ function crearTarjeta({ id, nombre, edificio, planta, capacidad, equipamiento, e
 
 function renderAulas() {
     const q = busqueda.trim().toLowerCase();
-    const visibles = aulas.filter(a =>
-        a.nombre.toLowerCase().includes(q) ||
-        a.edificio.toLowerCase().includes(q) ||
-        a.equipamiento.toLowerCase().includes(q)
-    );
+    // Solo se busca por el título: el nombre del aula tiene que empezar por lo escrito
+    const visibles = aulas.filter(a => a.nombre.toLowerCase().startsWith(q));
 
     const fragmento = document.createDocumentFragment();
     visibles.forEach(aula => fragmento.append(crearTarjeta(aula)));

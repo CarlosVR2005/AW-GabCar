@@ -103,9 +103,8 @@ function crearTarjeta(curso) {
 
 function renderCursos() {
     const q = busqueda.trim().toLowerCase();
-    const visibles = cursos.filter(c =>
-        c.nombre.toLowerCase().includes(q) || c.descripcion.toLowerCase().includes(q)
-    );
+    // Solo se busca por el título: el nombre del curso tiene que empezar por lo escrito
+    const visibles = cursos.filter(c => c.nombre.toLowerCase().startsWith(q));
 
     const fragmento = document.createDocumentFragment();
     visibles.forEach(curso => fragmento.append(crearTarjeta(curso)));

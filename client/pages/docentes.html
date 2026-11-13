@@ -46,13 +46,19 @@
     </header>
 
     <main id="contenido" tabindex="-1" class="container">
+        <nav aria-label="Miga de pan" class="mt-3">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="../index.html">Inicio</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Docentes</li>
+            </ol>
+        </nav>
         <h1>Docentes</h1>
         <p class="lead">Conoce al profesorado del centro y sus especialidades.</p>
 
         <div class="d-flex flex-column flex-md-row gap-2 align-items-md-center mb-3">
             <button type="button" id="btn-nuevo" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modal-docente">Añadir docente</button>
             <label for="buscador" class="visually-hidden">Buscar docentes</label>
-            <input type="search" id="buscador" class="form-control" placeholder="Buscar por nombre, especialidad o email…">
+            <input type="search" id="buscador" class="form-control" placeholder="Buscar docente por nombre…">
             <span id="contador" class="ms-md-auto text-muted" aria-live="polite"></span>
         </div>
 
