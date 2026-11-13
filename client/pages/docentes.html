@@ -6,77 +6,110 @@
     <title>Centro de Formación | Docentes</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="../css/stylesheet.css">
+    <script src="../js/preferencias.js"></script>
 </head>
-<body>
-    <header>
-        <nav class="navbar navbar-expand-md navbar-aw sticky-top shadow-sm" data-bs-theme="dark">
+<body data-raiz="../" data-acceso="privada">
+    <a class="visually-hidden-focusable d-block bg-light text-dark text-center p-2" href="#contenido">Saltar al contenido principal</a>
+    <header id="cabecera">
+        <nav class="navbar navbar-expand-xl navbar-aw sticky-top shadow-sm" data-bs-theme="dark" aria-label="Navegación principal">
             <div class="container">
-
                 <a class="navbar-brand d-flex align-items-center gap-2" href="../index.html">
                     <img src="../img/logo-aw.jpeg" alt="Logotipo del centro de formación">
-                    <span class="d-none d-lg-inline">Centro de Formación</span>
+                    <span class="d-none d-xxl-inline">Centro de Formación</span>
                 </a>
-
-                <button class="navbar-toggler" type="button"
-                        data-bs-toggle="collapse" data-bs-target="#menu"
-                        aria-controls="menu" aria-expanded="false" aria-label="Abrir menú">
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu"
+                    aria-controls="menu" aria-expanded="false" aria-label="Abrir menú">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-
                 <div class="collapse navbar-collapse" id="menu">
-                    <ul class="navbar-nav me-auto mb-2 mb-md-0">
-                        <li class="nav-item"><a class="nav-link" href="../index.html">Inicio</a></li>
-                        <li class="nav-item"><a class="nav-link" href="cursos.html">Cursos</a></li>
-                        <li class="nav-item"><a class="nav-link active" aria-current="page" href="docentes.html">Docentes</a></li>
-                        <li class="nav-item"><a class="nav-link" href="aulas.html">Aulas</a></li>
+                    <ul class="navbar-nav me-auto mb-2 mb-xl-0">
+                    <li class="nav-item"><a class="nav-link" href="../index.html">Inicio</a></li>
+                    <li class="nav-item" data-ver="sesion"><a class="nav-link" href="cursos.html">Cursos</a></li>
+                    <li class="nav-item" data-ver="sesion"><a class="nav-link active" aria-current="page" href="docentes.html">Docentes</a></li>
+                    <li class="nav-item" data-ver="sesion"><a class="nav-link" href="aulas.html">Aulas</a></li>
+                    <li class="nav-item" data-ver="sesion"><a class="nav-link" href="mis-matriculas.html">Mis matrículas</a></li>
+                    <li class="nav-item" data-ver="sesion"><a class="nav-link" href="perfil.html">Perfil</a></li>
+                    <li class="nav-item"><a class="nav-link" href="accesibilidad.html">Accesibilidad</a></li>
+                    <li class="nav-item" data-ver="admin"><a class="nav-link" href="admin-dashboard.html">Administración</a></li>
                     </ul>
-                    <div class="d-flex flex-column flex-md-row gap-2">
+                    <div class="d-flex flex-column flex-xl-row align-items-xl-center gap-2" data-ver="invitado">
                         <a class="btn btn-outline-light" href="login.html">Iniciar sesión</a>
                         <a class="btn btn-light" href="registro.html">Registrarse</a>
+                    </div>
+                    <div class="d-flex flex-column flex-xl-row align-items-xl-center gap-2" data-ver="sesion">
+                        <span id="saludo" class="navbar-text text-white d-none d-xxl-inline"></span>
+                        <a id="btn-salir" class="btn btn-outline-light" href="../index.html">Cerrar sesión</a>
                     </div>
                 </div>
             </div>
         </nav>
     </header>
 
-    <main class="container">
+    <main id="contenido" tabindex="-1" class="container">
         <h1>Docentes</h1>
         <p class="lead">Conoce al profesorado del centro y sus especialidades.</p>
 
         <div class="d-flex flex-column flex-md-row gap-2 align-items-md-center mb-3">
-            <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modal-docente">Añadir docente</button>
+            <button type="button" id="btn-nuevo" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modal-docente">Añadir docente</button>
             <label for="buscador" class="visually-hidden">Buscar docentes</label>
             <input type="search" id="buscador" class="form-control" placeholder="Buscar por nombre, especialidad o email…">
             <span id="contador" class="ms-md-auto text-muted" aria-live="polite"></span>
         </div>
 
+        <div id="aviso" class="d-none" role="alert"></div>
+
         <p id="sin-resultados" class="alert alert-info d-none">No hay docentes que mostrar.</p>
         <div id="lista-docentes" class="row"></div>
     </main>
 
-    <!-- Modal para añadir y editar docentes -->
+    <!-- Modal para añadir y editar -->
     <div class="modal fade" id="modal-docente" tabindex="-1" aria-labelledby="modal-docente-titulo" aria-hidden="true">
-        <div class="modal-dialog">
+        <div class="modal-dialog modal-lg modal-dialog-scrollable">
             <form id="form-docente" class="modal-content" novalidate>
                 <div class="modal-header">
                     <h5 class="modal-title" id="modal-docente-titulo">Nuevo docente</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
                 </div>
                 <div class="modal-body">
-                    <div class="mb-3">
-                        <label for="docente-nombre" class="form-label">Nombre</label>
-                        <input type="text" class="form-control" name="nombre" id="docente-nombre" aria-describedby="error-docente-nombre" required>
-                        <div id="error-docente-nombre" class="invalid-feedback"></div>
-                    </div>
-                    <div class="mb-3">
-                        <label for="docente-especialidad" class="form-label">Especialidad</label>
-                        <input type="text" class="form-control" name="especialidad" id="docente-especialidad" aria-describedby="error-docente-especialidad" required>
-                        <div id="error-docente-especialidad" class="invalid-feedback"></div>
-                    </div>
-                    <div class="mb-3">
-                        <label for="docente-email" class="form-label">Email</label>
-                        <input type="email" class="form-control" name="email" id="docente-email" aria-describedby="error-docente-email" required>
-                        <div id="error-docente-email" class="invalid-feedback"></div>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="docente-nombre" class="form-label">Nombre</label>
+                            <input type="text" class="form-control" name="nombre" id="docente-nombre" aria-describedby="error-docente-nombre" required>
+                            <div id="error-docente-nombre" class="invalid-feedback"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="docente-apellidos" class="form-label">Apellidos</label>
+                            <input type="text" class="form-control" name="apellidos" id="docente-apellidos" aria-describedby="error-docente-apellidos" required>
+                            <div id="error-docente-apellidos" class="invalid-feedback"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="docente-especialidad" class="form-label">Especialidad</label>
+                            <input type="text" class="form-control" name="especialidad" id="docente-especialidad" aria-describedby="error-docente-especialidad" required>
+                            <div id="error-docente-especialidad" class="invalid-feedback"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="docente-email" class="form-label">Email</label>
+                            <input type="email" class="form-control" name="email" id="docente-email" autocomplete="off" aria-describedby="error-docente-email" required>
+                            <div id="error-docente-email" class="invalid-feedback"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="docente-telefono" class="form-label">Teléfono (9 dígitos)</label>
+                            <input type="tel" class="form-control" name="telefono" id="docente-telefono" inputmode="numeric" autocomplete="off" aria-describedby="error-docente-telefono" required>
+                            <div id="error-docente-telefono" class="invalid-feedback"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="docente-estado" class="form-label">Estado</label>
+                            <select class="form-select" name="estado" id="docente-estado" aria-describedby="error-docente-estado" required>
+                                <option value="activo">Activo</option>
+                                <option value="inactivo">Inactivo</option>
+                            </select>
+                            <div id="error-docente-estado" class="invalid-feedback"></div>
+                        </div>
+                        <div class="col-12">
+                            <label for="docente-foto" class="form-label">Fotografía (URL)</label>
+                            <input type="url" class="form-control" name="foto" id="docente-foto" placeholder="https://..." aria-describedby="error-docente-foto" required>
+                            <div id="error-docente-foto" class="invalid-feedback"></div>
+                        </div>
                     </div>
                 </div>
                 <div class="modal-footer">
@@ -87,12 +120,15 @@
         </div>
     </div>
 
-    <footer>
-        <p class="mb-0">&copy; 2026 Centro de Formación. Práctica Obligatoria - Aplicaciones Web.</p>
+    <footer id="pie">
+        <p class="mb-0">© 2026 Centro de Formación. Práctica Obligatoria - Aplicaciones Web.</p>
     </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="../js/utils.js"></script>
+    <script src="../js/datos.js"></script>
+    <script src="../js/sesion.js"></script>
+    <script src="../js/navbar.js"></script>
     <script src="../js/docentes.js"></script>
 </body>
 </html>

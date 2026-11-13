@@ -6,48 +6,127 @@
     <title>Centro de Formación | Accesibilidad</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="../css/stylesheet.css">
+    <script src="../js/preferencias.js"></script>
 </head>
-<body>
-    <header>
-        <nav class="navbar navbar-expand-md navbar-aw sticky-top shadow-sm" data-bs-theme="dark">
+<body data-raiz="../" data-acceso="publica">
+    <a class="visually-hidden-focusable d-block bg-light text-dark text-center p-2" href="#contenido">Saltar al contenido principal</a>
+    <header id="cabecera">
+        <nav class="navbar navbar-expand-xl navbar-aw sticky-top shadow-sm" data-bs-theme="dark" aria-label="Navegación principal">
             <div class="container">
-
                 <a class="navbar-brand d-flex align-items-center gap-2" href="../index.html">
                     <img src="../img/logo-aw.jpeg" alt="Logotipo del centro de formación">
-                    <span class="d-none d-lg-inline">Centro de Formación</span>
+                    <span class="d-none d-xxl-inline">Centro de Formación</span>
                 </a>
-
-                <button class="navbar-toggler" type="button"
-                        data-bs-toggle="collapse" data-bs-target="#menu"
-                        aria-controls="menu" aria-expanded="false" aria-label="Abrir menú">
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu"
+                    aria-controls="menu" aria-expanded="false" aria-label="Abrir menú">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-
                 <div class="collapse navbar-collapse" id="menu">
-                    <ul class="navbar-nav me-auto mb-2 mb-md-0">
-                        <li class="nav-item"><a class="nav-link" href="../index.html">Inicio</a></li>
-                        <li class="nav-item"><a class="nav-link" href="cursos.html">Cursos</a></li>
-                        <li class="nav-item"><a class="nav-link" href="docentes.html">Docentes</a></li>
-                        <li class="nav-item"><a class="nav-link" href="aulas.html">Aulas</a></li>
+                    <ul class="navbar-nav me-auto mb-2 mb-xl-0">
+                    <li class="nav-item"><a class="nav-link" href="../index.html">Inicio</a></li>
+                    <li class="nav-item" data-ver="sesion"><a class="nav-link" href="cursos.html">Cursos</a></li>
+                    <li class="nav-item" data-ver="sesion"><a class="nav-link" href="docentes.html">Docentes</a></li>
+                    <li class="nav-item" data-ver="sesion"><a class="nav-link" href="aulas.html">Aulas</a></li>
+                    <li class="nav-item" data-ver="sesion"><a class="nav-link" href="mis-matriculas.html">Mis matrículas</a></li>
+                    <li class="nav-item" data-ver="sesion"><a class="nav-link" href="perfil.html">Perfil</a></li>
+                    <li class="nav-item"><a class="nav-link active" aria-current="page" href="accesibilidad.html">Accesibilidad</a></li>
+                    <li class="nav-item" data-ver="admin"><a class="nav-link" href="admin-dashboard.html">Administración</a></li>
                     </ul>
-                    <div class="d-flex flex-column flex-md-row gap-2">
+                    <div class="d-flex flex-column flex-xl-row align-items-xl-center gap-2" data-ver="invitado">
                         <a class="btn btn-outline-light" href="login.html">Iniciar sesión</a>
                         <a class="btn btn-light" href="registro.html">Registrarse</a>
+                    </div>
+                    <div class="d-flex flex-column flex-xl-row align-items-xl-center gap-2" data-ver="sesion">
+                        <span id="saludo" class="navbar-text text-white d-none d-xxl-inline"></span>
+                        <a id="btn-salir" class="btn btn-outline-light" href="../index.html">Cerrar sesión</a>
                     </div>
                 </div>
             </div>
         </nav>
     </header>
 
-    <main class="container">
+    <main id="contenido" tabindex="-1" class="container py-4">
         <h1>Accesibilidad</h1>
-        <p class="lead">Ajusta las opciones de accesibilidad de la web.</p>
+        <p class="lead">Ajusta cómo se ve la web. Los cambios se aplican al momento y se guardan solos.</p>
+
+        <div class="row g-4">
+            <div class="col-lg-7">
+                <form id="form-accesibilidad">
+                    <fieldset class="mb-4">
+                        <legend class="h5">Tema</legend>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="tema" id="tema-claro" value="claro">
+                            <label class="form-check-label" for="tema-claro">Claro</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="tema" id="tema-oscuro" value="oscuro">
+                            <label class="form-check-label" for="tema-oscuro">Oscuro</label>
+                        </div>
+                    </fieldset>
+
+                    <fieldset class="mb-4">
+                        <legend class="h5">Tamaño del texto</legend>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="tamanoFuente" id="fuente-normal" value="normal">
+                            <label class="form-check-label" for="fuente-normal">Normal (100 %)</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="tamanoFuente" id="fuente-grande" value="grande">
+                            <label class="form-check-label" for="fuente-grande">Grande (125 %)</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="tamanoFuente" id="fuente-muy-grande" value="muy-grande">
+                            <label class="form-check-label" for="fuente-muy-grande">Muy grande (150 %)</label>
+                        </div>
+                    </fieldset>
+
+                    <div class="mb-4">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" role="switch" name="altoContraste" id="alto-contraste" aria-describedby="ayuda-contraste">
+                            <label class="form-check-label" for="alto-contraste">Alto contraste</label>
+                        </div>
+                        <p id="ayuda-contraste" class="form-text mb-0">Fondo negro, texto blanco y enlaces amarillos. Mientras esté activado sustituye al tema elegido.</p>
+                    </div>
+
+                    <button type="button" id="btn-restablecer" class="btn btn-outline-secondary">Restablecer valores por defecto</button>
+                    <p id="estado-guardado" class="mt-3 mb-1" role="status"></p>
+                    <p id="donde-se-guardan" class="form-text mb-0"></p>
+                </form>
+            </div>
+
+            <div class="col-lg-5">
+                <section class="card" aria-labelledby="titulo-vista-previa">
+                    <div class="card-body">
+                        <h2 id="titulo-vista-previa" class="h5 card-title">Vista previa</h2>
+                        <p class="card-text">Así se ve un texto normal. Este es un <a href="#vista-previa-campo">enlace de ejemplo</a>.</p>
+                        <label for="vista-previa-campo" class="form-label">Campo de ejemplo</label>
+                        <input type="text" class="form-control mb-3" id="vista-previa-campo" value="Escribe aquí">
+                        <button type="button" class="btn btn-primary">Botón de ejemplo</button>
+                    </div>
+                </section>
+            </div>
+        </div>
+
+        <section class="mt-5" aria-labelledby="titulo-teclado">
+            <h2 id="titulo-teclado" class="h4">Navegar con el teclado</h2>
+            <ul>
+                <li><kbd>Tab</kbd> y <kbd>Mayús</kbd> + <kbd>Tab</kbd> avanzan y retroceden entre enlaces, botones y campos.</li>
+                <li>Al pulsar <kbd>Tab</kbd> nada más entrar en una página aparece «Saltar al contenido principal».</li>
+                <li><kbd>Intro</kbd> abre enlaces y pulsa botones; <kbd>Espacio</kbd> marca casillas y opciones.</li>
+                <li><kbd>Esc</kbd> cierra las ventanas emergentes.</li>
+            </ul>
+        </section>
     </main>
 
-    <footer>
-        <p class="mb-0">&copy; 2026 Centro de Formación. Práctica Obligatoria - Aplicaciones Web.</p>
+    <footer id="pie">
+        <p class="mb-0">© 2026 Centro de Formación. Práctica Obligatoria - Aplicaciones Web.</p>
     </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../js/utils.js"></script>
+    <script src="../js/datos.js"></script>
+    <script src="../js/sesion.js"></script>
+    <script src="../js/navbar.js"></script>
+    <script src="../js/accesibilidad.js"></script>
 </body>
 </html>

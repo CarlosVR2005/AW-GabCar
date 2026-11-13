@@ -39,14 +39,46 @@ main {
 /* ===========================
    Contenido principal
    =========================== */
-.hero {
-    background-color: var(--color-secundario);
-    padding: 4rem 0;
-    text-align: center;
+/* Portada y franja final: fondo granate con texto blanco */
+.hero,
+.franja-cta {
+    background-color: var(--color-primario);
+    color: #fff;
 }
 
-.info-general {
+.hero {
+    padding: 4rem 0;
+}
+
+.franja-cta {
     padding: 3rem 0;
+}
+
+/* El logo es una imagen apaisada con mucho margen blanco: se recorta a un cuadrado centrado */
+.hero-logo {
+    max-width: 280px;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+}
+
+.hero-logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* Círculo numerado de "Cómo empezar" */
+.paso-numero {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 50%;
+    background-color: var(--color-primario);
+    color: #fff;
+    font-size: 1.25rem;
+    font-weight: 700;
 }
 
 .card-img-top{
@@ -71,5 +103,133 @@ footer {
     color: white;
     text-align: center;
     padding: 1rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.25);
 }
 
+/* ===========================
+   Accesibilidad
+   (los atributos data-* los pone preferencias.js en <html>)
+   =========================== */
+
+/* Tema oscuro: Bootstrap 5.3 ya pinta sus componentes; aquí se adaptan nuestras variables */
+[data-bs-theme="dark"] {
+    --color-texto: #e8e8e8;
+    --color-secundario: #2a2a2a;
+}
+
+/* Tamaño del texto: Bootstrap usa rem, así que cambiar el tamaño de <html> escala toda la web */
+html[data-fuente="grande"] {
+    font-size: 125%;
+}
+
+html[data-fuente="muy-grande"] {
+    font-size: 150%;
+}
+
+/* Con texto grande el menú puede no caber en una línea: que pase a la siguiente */
+.navbar-aw .navbar-nav {
+    flex-wrap: wrap;
+}
+
+/* El enlace "Saltar al contenido" deja el foco en <main>; no hace falta marcarlo */
+main:focus {
+    outline: none;
+}
+
+/* Alto contraste: fondo negro, texto blanco, enlaces y acentos amarillos, bordes blancos */
+html[data-contraste="alto"] {
+    --bs-body-bg: #000;
+    --bs-body-color: #fff;
+    --bs-body-color-rgb: 255, 255, 255;
+    --bs-secondary-color: #fff;
+    --bs-border-color: #fff;
+    --bs-link-color: #ffeb3b;
+    --bs-link-color-rgb: 255, 235, 59;
+    --bs-link-hover-color: #fff59d;
+    --bs-link-hover-color-rgb: 255, 245, 157;
+    --bs-success-rgb: 0, 230, 118;
+    --bs-secondary-rgb: 255, 255, 255;
+    --color-texto: #fff;
+    --color-secundario: #000;
+}
+
+html[data-contraste="alto"] .hero,
+html[data-contraste="alto"] .franja-cta {
+    background-color: #000;
+    border-bottom: 2px solid #fff;
+}
+
+html[data-contraste="alto"] .paso-numero {
+    background-color: #ffeb3b;
+    color: #000;
+}
+
+html[data-contraste="alto"] .navbar-aw,
+html[data-contraste="alto"] footer {
+    background-color: #000;
+    border-bottom: 2px solid #fff;
+}
+
+html[data-contraste="alto"] footer {
+    border-top: 2px solid #fff;
+    border-bottom: 0;
+}
+
+html[data-contraste="alto"] .card,
+html[data-contraste="alto"] .modal-content {
+    border: 2px solid #fff;
+    box-shadow: none;
+}
+
+html[data-contraste="alto"] .form-control,
+html[data-contraste="alto"] .form-select {
+    background-color: #000;
+    color: #fff;
+    border: 2px solid #fff;
+}
+
+html[data-contraste="alto"] .invalid-feedback {
+    color: #ff8a80;
+}
+
+html[data-contraste="alto"] .alert {
+    --bs-alert-bg: #000;
+    --bs-alert-color: #fff;
+    --bs-alert-border-color: #ffeb3b;
+    border-width: 2px;
+}
+
+html[data-contraste="alto"] .text-bg-success,
+html[data-contraste="alto"] .text-bg-secondary {
+    color: #000 !important;
+}
+
+html[data-contraste="alto"] .btn-primary {
+    --bs-btn-bg: #ffeb3b;
+    --bs-btn-border-color: #ffeb3b;
+    --bs-btn-color: #000;
+    --bs-btn-hover-bg: #fff;
+    --bs-btn-hover-border-color: #fff;
+    --bs-btn-hover-color: #000;
+    --bs-btn-active-bg: #fff;
+    --bs-btn-active-border-color: #fff;
+    --bs-btn-active-color: #000;
+}
+
+html[data-contraste="alto"] .btn-outline-primary,
+html[data-contraste="alto"] .btn-outline-danger,
+html[data-contraste="alto"] .btn-outline-secondary {
+    --bs-btn-color: #ffeb3b;
+    --bs-btn-border-color: #ffeb3b;
+    --bs-btn-hover-bg: #ffeb3b;
+    --bs-btn-hover-border-color: #ffeb3b;
+    --bs-btn-hover-color: #000;
+    --bs-btn-active-bg: #ffeb3b;
+    --bs-btn-active-border-color: #ffeb3b;
+    --bs-btn-active-color: #000;
+}
+
+html[data-contraste="alto"] :focus-visible {
+    outline: 3px solid #ffeb3b;
+    outline-offset: 2px;
+}

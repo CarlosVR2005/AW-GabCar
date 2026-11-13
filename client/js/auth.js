@@ -1,19 +1,8 @@
-const usuarios_iniciales = [
-    { id: 1, nombre: 'Administrador', email: 'admin@centro.es', password: 'admin1234', rol: 'admin' },
-    { id: 2, nombre: 'Alumno de ejemplo', email: 'alumno@centro.es', password: 'alumno1234', rol: 'alumno' }
-];
-
-const CLAVE_USUARIOS = 'aw_usuarios';
+// usuarios_iniciales y CLAVE_USUARIOS vienen de datos.js; mostrarMensaje, de utils.js; iniciarSesion y guardarAviso, de sesion.js; leerPreferencias..., de preferencias.js
 let usuarios = cargarLista(CLAVE_USUARIOS, usuarios_iniciales);
 
 const formRegistro = document.getElementById('form-registro');
 const formLogin = document.getElementById('form-login');
-
-// Muestra un mensaje de éxito ('success') o de error ('danger')
-function mostrarMensaje(contenedor, tipo, texto) {
-    contenedor.className = `alert alert-${tipo}`;
-    contenedor.textContent = texto;
-}
 
 // Quita el aviso rojo de un campo cuando el usuario escribe en él
 function quitarErrorAlEscribir(form) {
@@ -30,6 +19,16 @@ function validarNombreUsuario(nombre) {
     }
     if (nombre.length < 3) {
         return 'El nombre debe tener al menos 3 caracteres.';
+    }
+    return '';
+}
+
+function validarApellidosUsuario(apellidos) {
+    if (apellidos === '') {
+        return 'Los apellidos son obligatorios.';
+    }
+    if (apellidos.length < 2) {
+        return 'Los apellidos deben tener al menos 2 caracteres.';
     }
     return '';
 }
@@ -76,6 +75,11 @@ function validarRegistro(datos) {
         errores.nombre = errorNombre;
     }
 
+    const errorApellidos = validarApellidosUsuario(datos.apellidos);
+    if (errorApellidos !== '') {
+        errores.apellidos = errorApellidos;
+    }
+
     const errorEmail = validarEmailRegistro(datos.email);
     if (errorEmail !== '') {
         errores.email = errorEmail;
@@ -105,6 +109,7 @@ if (formRegistro) {
         // Leer y normalizar (la contraseña NO se recorta)
         const datos = {
             nombre: formRegistro.elements.nombre.value.trim(),
+            apellidos: formRegistro.elements.apellidos.value.trim(),
             email: formRegistro.elements.email.value.trim().toLowerCase(),
             password: formRegistro.elements.password.value,
             password2: formRegistro.elements.password2.value
@@ -118,12 +123,19 @@ if (formRegistro) {
         }
 
         // Procesar: guardar el usuario en el array
+        // Los campos que el usuario no rellena aquí (teléfono, fecha de alta, estado y
+        // preferencias de accesibilidad) nacen con un valor por defecto
         const nuevoUsuario = {
             id: nuevoId(usuarios),
             nombre: datos.nombre,
+            apellidos: datos.apellidos,
             email: datos.email,
             password: datos.password,
-            rol: 'alumno'
+            telefono: '',
+            rol: 'alumno',
+            fechaAlta: hoyISO(),
+            estado: 'activo',
+            accesibilidad: leerPreferencias()   // empieza con lo que ya había elegido en este navegador
         };
         usuarios.push(nuevoUsuario);
         guardarLista(CLAVE_USUARIOS, usuarios);
@@ -165,10 +177,25 @@ if (formLogin) {
             mostrarMensaje(mensajeLogin, 'danger', 'No existe ninguna cuenta con ese correo electrónico.');
             return;
         }
-        if (cuentaExiste.password === password) {
-            mostrarMensaje(mensajeLogin, 'success', `Bienvenido/a, ${cuentaExiste.nombre}.`);
-        } else {
+        if (cuentaExiste.password !== password) {
             mostrarMensaje(mensajeLogin, 'danger', 'La contraseña introducida no es correcta.');
+            return;
+        }
+
+        // Regla de negocio: un usuario inactivo no puede iniciar sesión
+        if (cuentaExiste.estado === 'inactivo') {
+            mostrarMensaje(mensajeLogin, 'danger', 'Tu cuenta está desactivada. Contacta con el centro.');
+            return;
+        }
+
+        // Login correcto: se guarda la sesión y se manda a cada rol a su zona
+        iniciarSesion(cuentaExiste);
+        guardarPreferenciasLocal(normalizarPreferencias(cuentaExiste.accesibilidad));   // se aplican sus preferencias
+        guardarAviso('success', `Bienvenido/a, ${nombreCompleto(cuentaExiste)}.`);
+        if (cuentaExiste.rol === 'admin') {
+            location.href = 'admin-dashboard.html';
+        } else {
+            location.href = 'cursos.html';
         }
     });
 

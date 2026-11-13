@@ -6,48 +6,58 @@
     <title>Centro de Formación | Perfil</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="../css/stylesheet.css">
+    <script src="../js/preferencias.js"></script>
 </head>
-<body>
-    <header>
-        <nav class="navbar navbar-expand-md navbar-aw sticky-top shadow-sm" data-bs-theme="dark">
+<body data-raiz="../" data-acceso="privada">
+    <a class="visually-hidden-focusable d-block bg-light text-dark text-center p-2" href="#contenido">Saltar al contenido principal</a>
+    <header id="cabecera">
+        <nav class="navbar navbar-expand-xl navbar-aw sticky-top shadow-sm" data-bs-theme="dark" aria-label="Navegación principal">
             <div class="container">
-
                 <a class="navbar-brand d-flex align-items-center gap-2" href="../index.html">
                     <img src="../img/logo-aw.jpeg" alt="Logotipo del centro de formación">
-                    <span class="d-none d-lg-inline">Centro de Formación</span>
+                    <span class="d-none d-xxl-inline">Centro de Formación</span>
                 </a>
-
-                <button class="navbar-toggler" type="button"
-                        data-bs-toggle="collapse" data-bs-target="#menu"
-                        aria-controls="menu" aria-expanded="false" aria-label="Abrir menú">
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu"
+                    aria-controls="menu" aria-expanded="false" aria-label="Abrir menú">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-
                 <div class="collapse navbar-collapse" id="menu">
-                    <ul class="navbar-nav me-auto mb-2 mb-md-0">
-                        <li class="nav-item"><a class="nav-link" href="../index.html">Inicio</a></li>
-                        <li class="nav-item"><a class="nav-link" href="cursos.html">Cursos</a></li>
-                        <li class="nav-item"><a class="nav-link" href="docentes.html">Docentes</a></li>
-                        <li class="nav-item"><a class="nav-link" href="aulas.html">Aulas</a></li>
+                    <ul class="navbar-nav me-auto mb-2 mb-xl-0">
+                    <li class="nav-item"><a class="nav-link" href="../index.html">Inicio</a></li>
+                    <li class="nav-item" data-ver="sesion"><a class="nav-link" href="cursos.html">Cursos</a></li>
+                    <li class="nav-item" data-ver="sesion"><a class="nav-link" href="docentes.html">Docentes</a></li>
+                    <li class="nav-item" data-ver="sesion"><a class="nav-link" href="aulas.html">Aulas</a></li>
+                    <li class="nav-item" data-ver="sesion"><a class="nav-link" href="mis-matriculas.html">Mis matrículas</a></li>
+                    <li class="nav-item" data-ver="sesion"><a class="nav-link active" aria-current="page" href="perfil.html">Perfil</a></li>
+                    <li class="nav-item"><a class="nav-link" href="accesibilidad.html">Accesibilidad</a></li>
+                    <li class="nav-item" data-ver="admin"><a class="nav-link" href="admin-dashboard.html">Administración</a></li>
                     </ul>
-                    <div class="d-flex flex-column flex-md-row gap-2">
+                    <div class="d-flex flex-column flex-xl-row align-items-xl-center gap-2" data-ver="invitado">
                         <a class="btn btn-outline-light" href="login.html">Iniciar sesión</a>
                         <a class="btn btn-light" href="registro.html">Registrarse</a>
+                    </div>
+                    <div class="d-flex flex-column flex-xl-row align-items-xl-center gap-2" data-ver="sesion">
+                        <span id="saludo" class="navbar-text text-white d-none d-xxl-inline"></span>
+                        <a id="btn-salir" class="btn btn-outline-light" href="../index.html">Cerrar sesión</a>
                     </div>
                 </div>
             </div>
         </nav>
     </header>
 
-    <main class="container">
+    <main id="contenido" tabindex="-1" class="container">
         <h1>Perfil</h1>
         <p class="lead">Consulta y edita tus datos personales.</p>
     </main>
 
-    <footer>
-        <p class="mb-0">&copy; 2026 Centro de Formación. Práctica Obligatoria - Aplicaciones Web.</p>
+    <footer id="pie">
+        <p class="mb-0">© 2026 Centro de Formación. Práctica Obligatoria - Aplicaciones Web.</p>
     </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../js/utils.js"></script>
+    <script src="../js/datos.js"></script>
+    <script src="../js/sesion.js"></script>
+    <script src="../js/navbar.js"></script>
 </body>
 </html>

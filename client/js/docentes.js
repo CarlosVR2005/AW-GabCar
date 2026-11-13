@@ -1,12 +1,10 @@
-const docentes_iniciales = [
-    { id: 1, nombre: 'Ana Pérez', especialidad: 'HTML y CSS', email: 'ana.perez@centro.es' },
-    { id: 2, nombre: 'Luis Gómez', especialidad: 'JavaScript', email: 'luis.gomez@centro.es' },
-    { id: 3, nombre: 'Marta Ruiz', especialidad: 'Node.js y bases de datos', email: 'marta.ruiz@centro.es' }
-];
-
-const CLAVE_DOCENTES = 'aw_docentes';
+// docentes_iniciales, CLAVE_*, ESTADOS vienen de datos.js
+// cargarLista, guardarLista, nuevoId, mostrarErroresFormulario, etc. vienen de utils.js
+const CAMPOS_DOCENTE = ['nombre', 'apellidos', 'especialidad', 'email', 'telefono', 'foto', 'estado'];
 
 let docentes = cargarLista(CLAVE_DOCENTES, docentes_iniciales);
+// Los cursos se leen solo para saber si un docente imparte alguno antes de borrarlo
+const cursos = cargarLista(CLAVE_CURSOS, cursos_iniciales);
 let busqueda = '';
 let editandoId = null;
 
@@ -15,53 +13,69 @@ const buscador = document.getElementById('buscador');
 const listaDocentes = document.getElementById('lista-docentes');
 const contador = document.getElementById('contador');
 const sinResultados = document.getElementById('sin-resultados');
+const aviso = document.getElementById('aviso');
 const modalEl = document.getElementById('modal-docente');
 const tituloModal = document.getElementById('modal-docente-titulo');
 const btnGuardar = formDocente.querySelector('button[type="submit"]');
 const modal = new bootstrap.Modal(modalEl);
 
+// Solo el administrador gestiona (añade, edita y borra); el alumno únicamente consulta
+const puedeEditar = esAdmin();
+document.getElementById('btn-nuevo').classList.toggle('d-none', !puedeEditar);
+
 // ===== Render =====
-function crearTarjeta({ id, nombre, especialidad, email }) {
+function crearTarjeta(docente) {
+    const { id, especialidad, email, telefono, foto, estado } = docente;
+
     const col = document.createElement('div');
     col.className = 'col-md-4 mb-3';
 
     const card = document.createElement('div');
     card.className = 'card h-100';
 
+    const img = document.createElement('img');
+    img.className = 'card-img-top';
+    img.src = foto;
+    img.alt = `Fotografía de ${nombreCompleto(docente)}`;
+
     const body = document.createElement('div');
     body.className = 'card-body';
 
+    const cabecera = document.createElement('div');
+    cabecera.className = 'd-flex justify-content-between align-items-start gap-2 mb-2';
+
     const h5 = document.createElement('h5');
-    h5.className = 'card-title';
-    h5.textContent = nombre;
+    h5.className = 'card-title mb-0';
+    h5.textContent = nombreCompleto(docente);
+
+    const badge = document.createElement('span');
+    if (estado === 'activo') {
+        badge.className = 'badge text-bg-success';
+    } else {
+        badge.className = 'badge text-bg-secondary';
+    }
+    badge.textContent = estado;
+
+    cabecera.append(h5, badge);
 
     const pEspecialidad = document.createElement('p');
     pEspecialidad.className = 'card-text mb-1';
     pEspecialidad.textContent = `Especialidad: ${especialidad}`;
 
     const pEmail = document.createElement('p');
-    pEmail.className = 'card-text text-muted';
+    pEmail.className = 'card-text text-muted mb-1';
     pEmail.textContent = email;
 
-    body.append(h5, pEspecialidad, pEmail);
+    const pTelefono = document.createElement('p');
+    pTelefono.className = 'card-text text-muted';
+    pTelefono.textContent = `Tel. ${telefono}`;
 
-    const footer = document.createElement('div');
-    footer.className = 'card-footer d-flex gap-2';
+    body.append(cabecera, pEspecialidad, pEmail, pTelefono);
 
-    const btnEditar = document.createElement('button');
-    btnEditar.type = 'button';
-    btnEditar.className = 'btn btn-sm btn-outline-primary btn-editar';
-    btnEditar.textContent = 'Editar';
-    btnEditar.dataset.id = id;
-
-    const btnBorrar = document.createElement('button');
-    btnBorrar.type = 'button';
-    btnBorrar.className = 'btn btn-sm btn-outline-danger btn-borrar';
-    btnBorrar.textContent = 'Borrar';
-    btnBorrar.dataset.id = id;
-
-    footer.append(btnEditar, btnBorrar);
-    card.append(body, footer);
+    card.append(img, body);
+    if (puedeEditar) {
+        card.append(crearPieGestion(id));
+    }
     col.append(card);
     return col;
 }
@@ -69,7 +83,7 @@ function crearTarjeta({ id, nombre, especialidad, email }) {
 function renderDocentes() {
     const q = busqueda.trim().toLowerCase();
     const visibles = docentes.filter(d =>
-        d.nombre.toLowerCase().includes(q) ||
+        nombreCompleto(d).toLowerCase().includes(q) ||
         d.especialidad.toLowerCase().includes(q) ||
         d.email.toLowerCase().includes(q)
     );
@@ -106,12 +120,27 @@ function validarNombre(nombre) {
     if (nombre === '') {
         return 'El nombre es obligatorio.';
     }
-    if (nombre.length < 3) {
-        return 'El nombre debe tener al menos 3 caracteres.';
+    if (nombre.length < 2) {
+        return 'El nombre debe tener al menos 2 caracteres.';
     }
-    const repetido = docentes.find(d => d.nombre.toLowerCase() === nombre.toLowerCase() && d.id !== editandoId);
+    return '';
+}
+
+// Además de comprobar los apellidos, evita dos docentes con el mismo nombre y apellidos
+function validarApellidos(apellidos, nombre) {
+    if (apellidos === '') {
+        return 'Los apellidos son obligatorios.';
+    }
+    if (apellidos.length < 2) {
+        return 'Los apellidos deben tener al menos 2 caracteres.';
+    }
+    const repetido = docentes.find(d =>
+        d.nombre.toLowerCase() === nombre.toLowerCase() &&
+        d.apellidos.toLowerCase() === apellidos.toLowerCase() &&
+        d.id !== editandoId
+    );
     if (repetido) {
-        return 'Ya existe un docente con ese nombre.';
+        return 'Ya existe un docente con ese nombre y apellidos.';
     }
     return '';
 }
@@ -137,37 +166,56 @@ function validarEmail(email) {
     return '';
 }
 
+// Teléfono español: exactamente 9 dígitos
+function validarTelefono(telefono) {
+    if (telefono === '') {
+        return 'El teléfono es obligatorio.';
+    }
+    if (!/^[0-9]{9}$/.test(telefono)) {
+        return 'El teléfono debe tener 9 dígitos, sin espacios ni prefijo.';
+    }
+    return '';
+}
+
+function validarFoto(foto) {
+    if (foto === '') {
+        return 'La URL de la fotografía es obligatoria.';
+    }
+    if (formDocente.elements.foto.validity.typeMismatch) {
+        return 'Introduce una URL válida (por ejemplo, https://...).';
+    }
+    return '';
+}
+
+function validarEstado(estado) {
+    if (!ESTADOS.includes(estado)) {
+        return 'Elige un estado válido.';
+    }
+    return '';
+}
+
 function validarDocente(datos) {
-    const errores = {};
-
-    const errorNombre = validarNombre(datos.nombre);
-    if (errorNombre !== '') {
-        errores.nombre = errorNombre;
-    }
-
-    const errorEspecialidad = validarEspecialidad(datos.especialidad);
-    if (errorEspecialidad !== '') {
-        errores.especialidad = errorEspecialidad;
-    }
-
-    const errorEmail = validarEmail(datos.email);
-    if (errorEmail !== '') {
-        errores.email = errorEmail;
-    }
-
-    return errores;
+    return juntarErrores({
+        nombre: validarNombre(datos.nombre),
+        apellidos: validarApellidos(datos.apellidos, datos.nombre),
+        especialidad: validarEspecialidad(datos.especialidad),
+        email: validarEmail(datos.email),
+        telefono: validarTelefono(datos.telefono),
+        foto: validarFoto(datos.foto),
+        estado: validarEstado(datos.estado)
+    });
 }
 
 // ===== Añadir y editar =====
 formDocente.addEventListener('submit', (event) => {
     event.preventDefault();
+    if (!puedeEditar) {
+        return;
+    }
 
-    // 1. Leer y normalizar
-    const datos = {
-        nombre: formDocente.elements.nombre.value.trim(),
-        especialidad: formDocente.elements.especialidad.value.trim(),
-        email: formDocente.elements.email.value.trim()
-    };
+    // 1. Leer y normalizar (al teléfono se le quitan los espacios: "600 111 222" -> "600111222")
+    const datos = leerFormulario(formDocente, CAMPOS_DOCENTE);
+    datos.telefono = datos.telefono.replace(/\s/g, '');
 
     // 2. Validar y 3. Feedback
     const errores = validarDocente(datos);
@@ -178,17 +226,11 @@ formDocente.addEventListener('submit', (event) => {
 
     // 4. Procesar
     if (editandoId === null) {
-        const nuevoDocente = {
-            id: nuevoId(docentes),
-            nombre: datos.nombre,
-            especialidad: datos.especialidad,
-            email: datos.email
-        };
-        docentes.push(nuevoDocente);
+        docentes.push({ id: nuevoId(docentes), ...datos });
     } else {
         docentes = docentes.map(d => {
             if (d.id === editandoId) {
-                return { ...d, nombre: datos.nombre, especialidad: datos.especialidad, email: datos.email };
+                return { ...d, ...datos };
             }
             return d;
         });
@@ -216,6 +258,9 @@ modalEl.addEventListener('hidden.bs.modal', () => {
 
 // ===== Borrar y editar: un único listener en el contenedor =====
 listaDocentes.addEventListener('click', (event) => {
+    if (!puedeEditar) {
+        return;
+    }
     const btnBorrar = event.target.closest('.btn-borrar');
     if (btnBorrar) {
         borrarDocente(Number(btnBorrar.dataset.id));
@@ -239,12 +284,22 @@ function borrarDocente(id) {
     if (!docente) {
         return;
     }
-    if (!confirm(`¿Borrar al docente "${docente.nombre}"?`)) {
+
+    // Regla de negocio: no se borra un docente que tiene cursos asociados (hay que reasignarlos antes)
+    const cursosDelDocente = cursos.filter(c => c.docenteId === id);
+    if (cursosDelDocente.length > 0) {
+        const nombres = cursosDelDocente.map(c => c.nombre).join(', ');
+        mostrarMensaje(aviso, 'danger', `No se puede borrar a ${nombreCompleto(docente)}: tiene cursos asociados (${nombres}). Reasígnalos a otro docente antes de borrarlo.`);
+        return;
+    }
+
+    if (!confirm(`¿Borrar al docente "${nombreCompleto(docente)}"?`)) {
         return;
     }
 
     docentes = docentes.filter(d => d.id !== id);
     guardarLista(CLAVE_DOCENTES, docentes);
+    aviso.classList.add('d-none');
     renderDocentes();
 }
 
@@ -255,9 +310,7 @@ function abrirEdicion(id) {
     }
 
     editandoId = id;
-    formDocente.elements.nombre.value = docente.nombre;
-    formDocente.elements.especialidad.value = docente.especialidad;
-    formDocente.elements.email.value = docente.email;
+    rellenarFormulario(formDocente, CAMPOS_DOCENTE, docente);
 
     tituloModal.textContent = 'Editar docente';
     btnGuardar.textContent = 'Guardar cambios';

@@ -1,13 +1,11 @@
-const cursos_iniciales = [{id: 1, titulo: 'HTML' , descripcion: 'Curso de 8 sesiones de 3h para pasar de 0 a experto estructura de proyectos' ,foto: 'https://picsum.photos/seed/html/600/400'},
-    {id: 2, titulo: 'CSS' , descripcion: 'Curso de 5 sesiones de 2h para pasar de 0 a experto en estilado con CSS' ,foto: 'https://picsum.photos/seed/css/600/400'},
-    {id: 3, titulo: 'JAVASCRIPT' , descripcion: 'Curso de 8 sesiones de 3h para pasar de 0 a experto en javascript' ,foto: 'https://picsum.photos/seed/js/600/400'},
-    {id: 4, titulo: 'NODE.JS' , descripcion: 'Curso de 8 sesiones de 3h para pasar de 0 a experto en node.js' ,foto: 'https://picsum.photos/seed/node/600/400'}
-];
+// cursos_iniciales, docentes_iniciales, aulas_iniciales, CLAVE_*, ESTADOS vienen de datos.js
+// cargarLista, guardarLista, nuevoId, mostrarErroresFormulario, etc. vienen de utils.js
+const CAMPOS_CURSO = ['nombre', 'descripcion', 'docenteId', 'aulaId', 'fechaInicio', 'fechaFin', 'horario', 'plazas', 'foto', 'estado'];
 
-const CLAVE_CURSOS = 'aw_cursos';
-
-// cargarLista, guardarLista, nuevoId y mostrarErroresFormulario vienen de utils.js
 let cursos = cargarLista(CLAVE_CURSOS, cursos_iniciales);
+// Docentes y aulas solo se leen: aquí se usan para rellenar los desplegables y mostrar sus nombres
+const docentes = cargarLista(CLAVE_DOCENTES, docentes_iniciales);
+const aulas = cargarLista(CLAVE_AULAS, aulas_iniciales);
 let busqueda = '';
 let editandoId = null;
 
@@ -21,7 +19,35 @@ const tituloModal = document.getElementById('modal-curso-titulo');
 const btnGuardar = formCurso.querySelector('button[type="submit"]');
 const modal = new bootstrap.Modal(modalEl);
 
-function crearTarjeta({ id, titulo, descripcion, foto }) {
+// Solo el administrador gestiona (añade, edita y borra); el alumno únicamente consulta
+const puedeEditar = esAdmin();
+document.getElementById('btn-nuevo').classList.toggle('d-none', !puedeEditar);
+
+// ===== Desplegables de docente y aula (se rellenan una vez al cargar la página) =====
+rellenarSelect(formCurso.elements.docenteId, docentes, 'Elige un docente…', nombreCompleto);
+rellenarSelect(formCurso.elements.aulaId, aulas, 'Elige un aula…',
+    aula => `${aula.nombre} (${aula.edificio}, capacidad ${aula.capacidad})`);
+
+// ===== Render =====
+// Una línea de la tarjeta: "Docente: Ana Pérez García" (la etiqueta en negrita)
+function crearLinea(etiqueta, valor) {
+    const p = document.createElement('p');
+    p.className = 'card-text mb-1 small';
+
+    const strong = document.createElement('strong');
+    strong.textContent = `${etiqueta}: `;
+
+    p.append(strong, valor);
+    return p;
+}
+
+function crearTarjeta(curso) {
+    const { id, nombre, descripcion, fechaInicio, fechaFin, horario, plazas, foto, estado } = curso;
+
+    // Un curso guarda solo el id del docente y del aula: aquí se busca el objeto completo
+    const docente = buscarPorId(docentes, curso.docenteId);
+    const aula = buscarPorId(aulas, curso.aulaId);
+
     const col = document.createElement('div');
     col.className = 'col-md-4 mb-3';
 
@@ -31,38 +57,46 @@ function crearTarjeta({ id, titulo, descripcion, foto }) {
     const img = document.createElement('img');
     img.className = 'card-img-top';
     img.src = foto;
-    img.alt = titulo;
+    img.alt = nombre;
 
     const body = document.createElement('div');
     body.className = 'card-body';
 
+    const cabecera = document.createElement('div');
+    cabecera.className = 'd-flex justify-content-between align-items-start gap-2 mb-2';
+
     const h5 = document.createElement('h5');
-    h5.className = 'card-title';
-    h5.textContent = titulo;
+    h5.className = 'card-title mb-0';
+    h5.textContent = nombre;
+
+    const badge = document.createElement('span');
+    if (estado === 'activo') {
+        badge.className = 'badge text-bg-success';
+    } else {
+        badge.className = 'badge text-bg-secondary';
+    }
+    badge.textContent = estado;
+
+    cabecera.append(h5, badge);
 
     const p = document.createElement('p');
     p.className = 'card-text';
     p.textContent = descripcion;
 
-    body.append(h5, p);
+    body.append(
+        cabecera,
+        p,
+        crearLinea('Docente', docente ? nombreCompleto(docente) : 'Sin asignar'),
+        crearLinea('Aula', aula ? aula.nombre : 'Sin asignar'),
+        crearLinea('Fechas', `${formatearFecha(fechaInicio)} - ${formatearFecha(fechaFin)}`),
+        crearLinea('Horario', horario),
+        crearLinea('Plazas', String(plazas))
+    );
 
-    const footer = document.createElement('div');
-    footer.className = 'card-footer d-flex gap-2';
-
-    const btnEditar = document.createElement('button');
-    btnEditar.type = 'button';
-    btnEditar.className = 'btn btn-sm btn-outline-primary btn-editar';
-    btnEditar.textContent = 'Editar';
-    btnEditar.dataset.id = id;
-
-    const btnBorrar = document.createElement('button');
-    btnBorrar.type = 'button';
-    btnBorrar.className = 'btn btn-sm btn-outline-danger btn-borrar';
-    btnBorrar.textContent = 'Borrar';
-    btnBorrar.dataset.id = id;
-
-    footer.append(btnEditar, btnBorrar);
-    card.append(img, body, footer);
+    card.append(img, body);
+    if (puedeEditar) {
+        card.append(crearPieGestion(id));
+    }
     col.append(card);
     return col;
 }
@@ -70,7 +104,7 @@ function crearTarjeta({ id, titulo, descripcion, foto }) {
 function renderCursos() {
     const q = busqueda.trim().toLowerCase();
     const visibles = cursos.filter(c =>
-        c.titulo.toLowerCase().includes(q) || c.descripcion.toLowerCase().includes(q)
+        c.nombre.toLowerCase().includes(q) || c.descripcion.toLowerCase().includes(q)
     );
 
     const fragmento = document.createDocumentFragment();
@@ -100,17 +134,17 @@ function renderCursos() {
     }
 }
 
-// ===== Validación: cada función comprueba un solo campo =====
-function validarTitulo(titulo) {
-    if (titulo === '') {
-        return 'El título es obligatorio.';
+// ===== Validación: cada función comprueba un solo campo y devuelve el error, o '' =====
+function validarNombre(nombre) {
+    if (nombre === '') {
+        return 'El nombre es obligatorio.';
     }
-    if (titulo.length < 3) {
-        return 'El título debe tener al menos 3 caracteres.';
+    if (nombre.length < 3) {
+        return 'El nombre debe tener al menos 3 caracteres.';
     }
-    const repetido = cursos.find(c => c.titulo.toLowerCase() === titulo.toLowerCase() && c.id !== editandoId);
+    const repetido = cursos.find(c => c.nombre.toLowerCase() === nombre.toLowerCase() && c.id !== editandoId);
     if (repetido) {
-        return 'Ya existe un curso con ese título.';
+        return 'Ya existe un curso con ese nombre.';
     }
     return '';
 }
@@ -125,6 +159,71 @@ function validarDescripcion(descripcion) {
     return '';
 }
 
+// El valor de un <select> llega como texto: '' si no se ha elegido nada, o el id ('2')
+function validarDocente(docenteId) {
+    if (docenteId === '') {
+        return 'Elige un docente.';
+    }
+    if (!buscarPorId(docentes, Number(docenteId))) {
+        return 'El docente elegido ya no existe.';
+    }
+    return '';
+}
+
+function validarAula(aulaId) {
+    if (aulaId === '') {
+        return 'Elige un aula.';
+    }
+    if (!buscarPorId(aulas, Number(aulaId))) {
+        return 'El aula elegida ya no existe.';
+    }
+    return '';
+}
+
+function validarFechaInicio(fechaInicio) {
+    if (fechaInicio === '') {
+        return 'La fecha de inicio es obligatoria.';
+    }
+    return '';
+}
+
+// Las fechas llegan como '2027-01-11': en ese formato se pueden comparar directamente como texto
+function validarFechaFin(fechaInicio, fechaFin) {
+    if (fechaFin === '') {
+        return 'La fecha de fin es obligatoria.';
+    }
+    if (fechaInicio !== '' && fechaFin < fechaInicio) {
+        return 'La fecha de fin no puede ser anterior a la de inicio.';
+    }
+    return '';
+}
+
+function validarHorario(horario) {
+    if (horario === '') {
+        return 'El horario es obligatorio.';
+    }
+    if (horario.length < 3) {
+        return 'El horario debe tener al menos 3 caracteres.';
+    }
+    return '';
+}
+
+// Las plazas no pueden superar la capacidad del aula elegida
+function validarPlazas(texto, aulaId) {
+    if (texto === '') {
+        return 'El número de plazas es obligatorio.';
+    }
+    const n = Number(texto);
+    if (!Number.isInteger(n) || n <= 0) {
+        return 'Las plazas deben ser un número entero mayor que 0.';
+    }
+    const aula = buscarPorId(aulas, Number(aulaId));
+    if (aula && n > aula.capacidad) {
+        return `El aula "${aula.nombre}" solo tiene capacidad para ${aula.capacidad} personas.`;
+    }
+    return '';
+}
+
 function validarFoto(foto) {
     if (foto === '') {
         return 'La URL de la foto es obligatoria.';
@@ -135,37 +234,37 @@ function validarFoto(foto) {
     return '';
 }
 
-// Junta los errores de todos los campos en un objeto: { titulo: '...', foto: '...' }
+function validarEstado(estado) {
+    if (!ESTADOS.includes(estado)) {
+        return 'Elige un estado válido.';
+    }
+    return '';
+}
+
+// Junta los errores de todos los campos en un objeto: { nombre: '...', plazas: '...' }
 function validarCurso(datos) {
-    const errores = {};
-
-    const errorTitulo = validarTitulo(datos.titulo);
-    if (errorTitulo !== '') {
-        errores.titulo = errorTitulo;
-    }
-
-    const errorDescripcion = validarDescripcion(datos.descripcion);
-    if (errorDescripcion !== '') {
-        errores.descripcion = errorDescripcion;
-    }
-
-    const errorFoto = validarFoto(datos.foto);
-    if (errorFoto !== '') {
-        errores.foto = errorFoto;
-    }
-
-    return errores;
+    return juntarErrores({
+        nombre: validarNombre(datos.nombre),
+        descripcion: validarDescripcion(datos.descripcion),
+        docenteId: validarDocente(datos.docenteId),
+        aulaId: validarAula(datos.aulaId),
+        fechaInicio: validarFechaInicio(datos.fechaInicio),
+        fechaFin: validarFechaFin(datos.fechaInicio, datos.fechaFin),
+        horario: validarHorario(datos.horario),
+        plazas: validarPlazas(datos.plazas, datos.aulaId),
+        foto: validarFoto(datos.foto),
+        estado: validarEstado(datos.estado)
+    });
 }
 
 formCurso.addEventListener('submit', (event) => {
     event.preventDefault();
+    if (!puedeEditar) {
+        return;
+    }
 
     // 1. Leer y normalizar
-    const datos = {
-        titulo: formCurso.elements.titulo.value.trim(),
-        descripcion: formCurso.elements.descripcion.value.trim(),
-        foto: formCurso.elements.foto.value.trim()
-    };
+    const datos = leerFormulario(formCurso, CAMPOS_CURSO);
 
     // 2. Validar
     const errores = validarCurso(datos);
@@ -176,20 +275,27 @@ formCurso.addEventListener('submit', (event) => {
         return;
     }
 
-    // 4. Procesar: modificar el array y volver a pintar
+    // 4. Procesar: los ids y las plazas se guardan como número, no como texto
+    const cursoGuardado = {
+        nombre: datos.nombre,
+        descripcion: datos.descripcion,
+        docenteId: Number(datos.docenteId),
+        aulaId: Number(datos.aulaId),
+        fechaInicio: datos.fechaInicio,
+        fechaFin: datos.fechaFin,
+        horario: datos.horario,
+        plazas: Number(datos.plazas),
+        foto: datos.foto,
+        estado: datos.estado
+    };
+
     if (editandoId === null) {
-        const nuevoCurso = {
-            id: nuevoId(cursos),
-            titulo: datos.titulo,
-            descripcion: datos.descripcion,
-            foto: datos.foto
-        };
-        cursos.push(nuevoCurso);
+        cursos.push({ id: nuevoId(cursos), ...cursoGuardado });
     } else {
         // Recorremos el array y solo cambiamos el curso con ese id
         cursos = cursos.map(c => {
             if (c.id === editandoId) {
-                return { ...c, titulo: datos.titulo, descripcion: datos.descripcion, foto: datos.foto };
+                return { ...c, ...cursoGuardado };
             }
             return c;
         });
@@ -215,8 +321,11 @@ modalEl.addEventListener('hidden.bs.modal', () => {
     btnGuardar.textContent = 'Enviar';
 });
 
-// ===== Borrar: un único listener en el contenedor =====
+// ===== Borrar y editar: un único listener en el contenedor =====
 listaCursos.addEventListener('click', (event) => {
+    if (!puedeEditar) {
+        return;
+    }
     const btnBorrar = event.target.closest('.btn-borrar');
     if (btnBorrar) {
         borrarCurso(Number(btnBorrar.dataset.id));
@@ -227,7 +336,6 @@ listaCursos.addEventListener('click', (event) => {
     if (btnEditar) {
         abrirEdicion(Number(btnEditar.dataset.id));
     }
-
 });
 
 buscador.addEventListener('input', (event) => {
@@ -237,8 +345,12 @@ buscador.addEventListener('input', (event) => {
 
 function borrarCurso(id) {
     const curso = cursos.find(c => c.id === id);
-    if (!curso) return;
-    if (!confirm(`¿Borrar el curso "${curso.titulo}"?`)) return;
+    if (!curso) {
+        return;
+    }
+    if (!confirm(`¿Borrar el curso "${curso.nombre}"?`)) {
+        return;
+    }
 
     cursos = cursos.filter(c => c.id !== id);
     guardarLista(CLAVE_CURSOS, cursos);
@@ -252,9 +364,7 @@ function abrirEdicion(id) {
     }
 
     editandoId = id;
-    formCurso.elements.titulo.value = curso.titulo;
-    formCurso.elements.descripcion.value = curso.descripcion;
-    formCurso.elements.foto.value = curso.foto;
+    rellenarFormulario(formCurso, CAMPOS_CURSO, curso);
 
     tituloModal.textContent = 'Editar curso';
     btnGuardar.textContent = 'Guardar cambios';
