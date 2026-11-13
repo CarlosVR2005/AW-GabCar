@@ -1,0 +1,15 @@
+{
+  "name": "aw-gabcar-server",
+  "version": "1.0.0",
+  "description": "Backend (Node.js) de la práctica obligatoria de Aplicaciones Web: plataforma de gestión de un centro de formación",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js",
+    "dev": "nodemon app.js"
+  },
+  "author": "Carlos Vizcaino Rigol, Gabriel Fuertes Gonzalez",
+  "license": "ISC",
+  "devDependencies": {
+    "nodemon": "^3.1.11"
+  }
+}

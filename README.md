@@ -11,7 +11,9 @@ Permite consultar la oferta de cursos, docentes y aulas, y tendrá registro, ini
 
 ## Estado
 
-Microhito 2: gestión dinámica de datos en el frontend. Cursos, docentes y aulas se gestionan con arrays de objetos (añadir, buscar, editar y borrar) con validación de formularios en JavaScript. Registro y login con un array de usuarios. Los datos se guardan en `localStorage`, así que sobreviven a la recarga. Todavía no hay servidor.
+Microhito 2: gestión dinámica de datos en el frontend. Cursos, docentes y aulas se gestionan con arrays de objetos (añadir, buscar, editar y borrar) con validación de formularios en JavaScript. Registro y login con un array de usuarios. Los datos se guardan en `localStorage`, así que sobreviven a la recarga. Todavía no hay servidor HTTP: los datos viven en el navegador.
+
+Microhito 3: entorno backend con Node.js preparado en `server/` (`package.json`, `package-lock.json` y `app.js`, que se ejecuta desde la terminal). Aún sin Express ni API REST.
 
 ## Datos guardados (localStorage)
 
@@ -30,6 +32,7 @@ Usuarios de ejemplo: `admin@centro.es` / `admin1234` y `alumno@centro.es` / `alu
 
 ```
 AW-GabCar/
+├── .gitignore               Excluye node_modules/ y .env
 ├── client/                  Frontend (HTML, CSS y JS, con Bootstrap 5.3 por CDN)
 │   ├── index.html           Portada
 │   ├── css/stylesheet.css   Estilos propios
@@ -45,13 +48,30 @@ AW-GabCar/
 │       ├── login.html, registro.html                  Acceso con validación
 │       ├── admin-*.html     Panel de administración
 │       └── perfil, mis-matriculas, accesibilidad    Área del alumno
-└── server/                  Backend previsto (Node.js + Express + MariaDB)
+└── server/                  Backend (Node.js; más adelante Express + MariaDB)
+    ├── app.js               Punto de entrada (de momento, script de comprobación)
+    ├── package.json         Proyecto Node: metadatos, scripts y dependencias
+    ├── package-lock.json    Versiones exactas de las dependencias
     └── data/                SQL, diccionario de datos y JSON iniciales
 ```
 
 ## Cómo ejecutarlo
 
+### Frontend
+
 Abre las páginas con **Live Server** (clic derecho > «Open with Live Server» en VS Code). No las abras con doble clic: `localStorage` se comporta distinto con el protocolo `file://`.
+
+### Backend (Node.js)
+
+Requiere [Node.js](https://nodejs.org) (LTS). Desde la raíz del proyecto:
+
+```
+cd server
+npm install
+npm start
+```
+
+`npm start` ejecuta `server/app.js` y muestra un mensaje en la terminal. Más detalles en [`server/README.md`](server/README.md).
 
 ## Páginas
 

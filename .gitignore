@@ -1,0 +1,12 @@
+# Dependencias (se regeneran con `npm install`; no se suben ni se entregan)
+node_modules/
+
+# Variables de entorno (contraseñas de BD, etc.)
+.env
+
+# Logs
+npm-debug.log*
+
+# Sistema
+.DS_Store
+Thumbs.db
