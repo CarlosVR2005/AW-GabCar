@@ -3,13 +3,15 @@
   "version": "1.0.0",
   "description": "Backend (Node.js) de la práctica obligatoria de Aplicaciones Web: plataforma de gestión de un centro de formación",
   "main": "app.js",
+  "type": "module",
   "scripts": {
-    "start": "node app.js",
-    "dev": "nodemon app.js"
+    "start": "node --env-file=.env app.js",
+    "dev": "node --watch --env-file=.env app.js",
+    "prueba-db": "node --env-file=.env prueba-db.js"
   },
   "author": "Carlos Vizcaino Rigol, Gabriel Fuertes Gonzalez",
   "license": "ISC",
-  "devDependencies": {
-    "nodemon": "^3.1.11"
+  "dependencies": {
+    "mariadb": "^3.5.5"
   }
 }
