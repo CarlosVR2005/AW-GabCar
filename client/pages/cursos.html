@@ -85,28 +85,28 @@
                             <div id="error-curso-descripcion" class="invalid-feedback"></div>
                         </div>
                         <div class="col-md-6">
-                            <label for="curso-docenteId" class="form-label">Docente</label>
-                            <select class="form-select" name="docenteId" id="curso-docenteId" aria-describedby="error-curso-docenteId" required>
+                            <label for="curso-id-docente" class="form-label">Docente</label>
+                            <select class="form-select" name="id_docente" id="curso-id-docente" aria-describedby="error-curso-id-docente" required>
                                 <option value="">Cargando…</option>
                             </select>
-                            <div id="error-curso-docenteId" class="invalid-feedback"></div>
+                            <div id="error-curso-id-docente" class="invalid-feedback"></div>
                         </div>
                         <div class="col-md-6">
-                            <label for="curso-aulaId" class="form-label">Aula</label>
-                            <select class="form-select" name="aulaId" id="curso-aulaId" aria-describedby="error-curso-aulaId" required>
+                            <label for="curso-id-aula" class="form-label">Aula</label>
+                            <select class="form-select" name="id_aula" id="curso-id-aula" aria-describedby="error-curso-id-aula" required>
                                 <option value="">Cargando…</option>
                             </select>
-                            <div id="error-curso-aulaId" class="invalid-feedback"></div>
+                            <div id="error-curso-id-aula" class="invalid-feedback"></div>
                         </div>
                         <div class="col-md-6">
-                            <label for="curso-fechaInicio" class="form-label">Fecha de inicio</label>
-                            <input type="date" class="form-control" name="fechaInicio" id="curso-fechaInicio" aria-describedby="error-curso-fechaInicio" required>
-                            <div id="error-curso-fechaInicio" class="invalid-feedback"></div>
+                            <label for="curso-fecha-inicio" class="form-label">Fecha de inicio</label>
+                            <input type="date" class="form-control" name="fecha_inicio" id="curso-fecha-inicio" aria-describedby="error-curso-fecha-inicio" required>
+                            <div id="error-curso-fecha-inicio" class="invalid-feedback"></div>
                         </div>
                         <div class="col-md-6">
-                            <label for="curso-fechaFin" class="form-label">Fecha de fin</label>
-                            <input type="date" class="form-control" name="fechaFin" id="curso-fechaFin" aria-describedby="error-curso-fechaFin" required>
-                            <div id="error-curso-fechaFin" class="invalid-feedback"></div>
+                            <label for="curso-fecha-fin" class="form-label">Fecha de fin</label>
+                            <input type="date" class="form-control" name="fecha_fin" id="curso-fecha-fin" aria-describedby="error-curso-fecha-fin" required>
+                            <div id="error-curso-fecha-fin" class="invalid-feedback"></div>
                         </div>
                         <div class="col-12">
                             <label for="curso-horario" class="form-label">Horario</label>
@@ -127,9 +127,9 @@
                             <div id="error-curso-estado" class="invalid-feedback"></div>
                         </div>
                         <div class="col-12">
-                            <label for="curso-foto" class="form-label">Imagen (URL)</label>
-                            <input type="url" class="form-control" name="foto" id="curso-foto" placeholder="https://..." aria-describedby="error-curso-foto" required>
-                            <div id="error-curso-foto" class="invalid-feedback"></div>
+                            <label for="curso-imagen" class="form-label">Imagen (ruta dentro de client/)</label>
+                            <input type="text" class="form-control" name="imagen" id="curso-imagen" placeholder="img/cursos/..." aria-describedby="error-curso-imagen" required>
+                            <div id="error-curso-imagen" class="invalid-feedback"></div>
                         </div>
                     </div>
                 </div>

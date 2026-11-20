@@ -1,9 +1,13 @@
-// cursos_iniciales, docentes_iniciales, aulas_iniciales, CLAVE_*, ESTADOS vienen de datos.js
-// cargarLista, guardarLista, nuevoId, mostrarErroresFormulario, etc. vienen de utils.js
-const CAMPOS_CURSO = ['nombre', 'descripcion', 'docenteId', 'aulaId', 'fechaInicio', 'fechaFin', 'horario', 'plazas', 'foto', 'estado'];
+// El catálogo de cursos se pide al servidor (GET /api/cursos), que lo lee de MariaDB.
+// docentes_iniciales, aulas_iniciales, CLAVE_*, ESTADOS vienen de datos.js
+// mostrarErroresFormulario, rellenarSelect, leerFormulario, etc. vienen de utils.js
+// raiz (la ruta de vuelta a client/, "../" en las páginas de pages/) viene de navbar.js
+// Los nombres de los campos son los mismos que las columnas de la tabla cursos de la BD
+const CAMPOS_CURSO = ['nombre', 'descripcion', 'id_docente', 'id_aula', 'fecha_inicio', 'fecha_fin', 'horario', 'plazas', 'imagen', 'estado'];
 
-let cursos = cargarLista(CLAVE_CURSOS, cursos_iniciales);
-// Docentes y aulas solo se leen: aquí se usan para rellenar los desplegables y mostrar sus nombres
+let cursos = [];   // se rellena con lo que devuelve la API al cargar la página
+// PROVISIONAL: los desplegables de docente y aula siguen saliendo de datos.js hasta que existan
+// GET /api/docentes y GET /api/aulas
 const docentes = cargarLista(CLAVE_DOCENTES, docentes_iniciales);
 const aulas = cargarLista(CLAVE_AULAS, aulas_iniciales);
 let busqueda = '';
@@ -24,9 +28,37 @@ const puedeEditar = esAdmin();
 document.getElementById('btn-nuevo').classList.toggle('d-none', !puedeEditar);
 
 // ===== Desplegables de docente y aula (se rellenan una vez al cargar la página) =====
-rellenarSelect(formCurso.elements.docenteId, docentes, 'Elige un docente…', nombreCompleto);
-rellenarSelect(formCurso.elements.aulaId, aulas, 'Elige un aula…',
+rellenarSelect(formCurso.elements.id_docente, docentes, 'Elige un docente…', nombreCompleto);
+rellenarSelect(formCurso.elements.id_aula, aulas, 'Elige un aula…',
     aula => `${aula.nombre} (${aula.edificio}, capacidad ${aula.capacidad})`);
+
+// ===== Carga desde la API =====
+// Pide los cursos al servidor y los pinta. Mientras tanto se muestra "Cargando…";
+// si algo falla, se avisa en la página en lugar de dejarla vacía.
+async function cargarCursos() {
+    contador.textContent = 'Cargando cursos…';
+    try {
+        const respuesta = await fetch('/api/cursos');
+        const datos = await respuesta.json();
+        if (!respuesta.ok) {
+            // El servidor responde { error: '...' } con un código 4xx o 5xx
+            mostrarErrorCarga(datos.error);
+            return;
+        }
+        cursos = datos;
+        renderCursos();
+    } catch (err) {
+        // fetch solo falla así si no hay conexión con el servidor (por ejemplo, si no está arrancado)
+        mostrarErrorCarga('No se ha podido conectar con el servidor.');
+    }
+}
+
+function mostrarErrorCarga(texto) {
+    contador.textContent = '';
+    listaCursos.replaceChildren();
+    sinResultados.className = 'alert alert-danger';
+    sinResultados.textContent = texto;
+}
 
 // ===== Render =====
 // Una línea de la tarjeta: "Docente: Ana Pérez García" (la etiqueta en negrita)
@@ -42,11 +74,9 @@ function crearLinea(etiqueta, valor) {
 }
 
 function crearTarjeta(curso) {
-    const { id, nombre, descripcion, fechaInicio, fechaFin, horario, plazas, foto, estado } = curso;
-
-    // Un curso guarda solo el id del docente y del aula: aquí se busca el objeto completo
-    const docente = buscarPorId(docentes, curso.docenteId);
-    const aula = buscarPorId(aulas, curso.aulaId);
+    // docente y aula ya vienen con su nombre desde la API (la consulta hace JOIN con sus tablas)
+    const { id_curso, nombre, descripcion, fecha_inicio, fecha_fin, horario, plazas, plazas_ocupadas,
+        imagen, estado, docente, aula } = curso;
 
     const col = document.createElement('div');
     col.className = 'col-md-4 mb-3';
@@ -54,10 +84,14 @@ function crearTarjeta(curso) {
     const card = document.createElement('div');
     card.className = 'card h-100';
 
-    const img = document.createElement('img');
-    img.className = 'card-img-top';
-    img.src = foto;
-    img.alt = nombre;
+    // imagen guarda una ruta relativa a client/ (img/cursos/...); desde pages/ hay que anteponer "../"
+    if (imagen) {
+        const img = document.createElement('img');
+        img.className = 'card-img-top';
+        img.src = raiz + imagen;
+        img.alt = nombre;
+        card.append(img);
+    }
 
     const body = document.createElement('div');
     body.className = 'card-body';
@@ -81,21 +115,21 @@ function crearTarjeta(curso) {
 
     const p = document.createElement('p');
     p.className = 'card-text';
-    p.textContent = descripcion;
+    p.textContent = descripcion ?? '';
 
     body.append(
         cabecera,
         p,
-        crearLinea('Docente', docente ? nombreCompleto(docente) : 'Sin asignar'),
-        crearLinea('Aula', aula ? aula.nombre : 'Sin asignar'),
-        crearLinea('Fechas', `${formatearFecha(fechaInicio)} - ${formatearFecha(fechaFin)}`),
-        crearLinea('Horario', horario),
-        crearLinea('Plazas', String(plazas))
+        crearLinea('Docente', docente),
+        crearLinea('Aula', aula),
+        crearLinea('Fechas', `${formatearFecha(fecha_inicio)} - ${formatearFecha(fecha_fin)}`),
+        crearLinea('Horario', horario ?? 'Sin definir'),
+        crearLinea('Plazas', `${plazas - plazas_ocupadas} libres de ${plazas}`)
     );
 
-    card.append(img, body);
+    card.append(body);
     if (puedeEditar) {
-        card.append(crearPieGestion(id));
+        card.append(crearPieGestion(id_curso));
     }
     col.append(card);
     return col;
@@ -121,6 +155,7 @@ function renderCursos() {
     contador.textContent = textoContador;
 
     // Mensaje cuando no hay nada que mostrar
+    sinResultados.className = 'alert alert-info';
     if (visibles.length === 0) {
         if (q !== '') {
             sinResultados.textContent = `Ningún curso coincide con "${busqueda.trim()}".`;
@@ -141,7 +176,7 @@ function validarNombre(nombre) {
     if (nombre.length < 3) {
         return 'El nombre debe tener al menos 3 caracteres.';
     }
-    const repetido = cursos.find(c => c.nombre.toLowerCase() === nombre.toLowerCase() && c.id !== editandoId);
+    const repetido = cursos.find(c => c.nombre.toLowerCase() === nombre.toLowerCase() && c.id_curso !== editandoId);
     if (repetido) {
         return 'Ya existe un curso con ese nombre.';
     }
@@ -159,21 +194,21 @@ function validarDescripcion(descripcion) {
 }
 
 // El valor de un <select> llega como texto: '' si no se ha elegido nada, o el id ('2')
-function validarDocente(docenteId) {
-    if (docenteId === '') {
+function validarDocente(idDocente) {
+    if (idDocente === '') {
         return 'Elige un docente.';
     }
-    if (!buscarPorId(docentes, Number(docenteId))) {
+    if (!buscarPorId(docentes, Number(idDocente))) {
         return 'El docente elegido ya no existe.';
     }
     return '';
 }
 
-function validarAula(aulaId) {
-    if (aulaId === '') {
+function validarAula(idAula) {
+    if (idAula === '') {
         return 'Elige un aula.';
     }
-    if (!buscarPorId(aulas, Number(aulaId))) {
+    if (!buscarPorId(aulas, Number(idAula))) {
         return 'El aula elegida ya no existe.';
     }
     return '';
@@ -208,7 +243,7 @@ function validarHorario(horario) {
 }
 
 // Las plazas no pueden superar la capacidad del aula elegida
-function validarPlazas(texto, aulaId) {
+function validarPlazas(texto, idAula) {
     if (texto === '') {
         return 'El número de plazas es obligatorio.';
     }
@@ -216,19 +251,20 @@ function validarPlazas(texto, aulaId) {
     if (!Number.isInteger(n) || n <= 0) {
         return 'Las plazas deben ser un número entero mayor que 0.';
     }
-    const aula = buscarPorId(aulas, Number(aulaId));
+    const aula = buscarPorId(aulas, Number(idAula));
     if (aula && n > aula.capacidad) {
         return `El aula "${aula.nombre}" solo tiene capacidad para ${aula.capacidad} personas.`;
     }
     return '';
 }
 
-function validarFoto(foto) {
-    if (foto === '') {
-        return 'La URL de la foto es obligatoria.';
+// La imagen es una ruta dentro del proyecto (img/cursos/...), no una URL externa
+function validarImagen(imagen) {
+    if (imagen === '') {
+        return 'La imagen es obligatoria.';
     }
-    if (formCurso.elements.foto.validity.typeMismatch) {
-        return 'Introduce una URL válida (por ejemplo, https://...).';
+    if (!imagen.startsWith('img/')) {
+        return 'La imagen debe ser una ruta del proyecto que empiece por img/ (por ejemplo, img/cursos/...).';
     }
     return '';
 }
@@ -241,17 +277,18 @@ function validarEstado(estado) {
 }
 
 // Junta los errores de todos los campos en un objeto: { nombre: '...', plazas: '...' }
+// Las claves coinciden con el atributo name de cada campo del formulario
 function validarCurso(datos) {
     return juntarErrores({
         nombre: validarNombre(datos.nombre),
         descripcion: validarDescripcion(datos.descripcion),
-        docenteId: validarDocente(datos.docenteId),
-        aulaId: validarAula(datos.aulaId),
-        fechaInicio: validarFechaInicio(datos.fechaInicio),
-        fechaFin: validarFechaFin(datos.fechaInicio, datos.fechaFin),
+        id_docente: validarDocente(datos.id_docente),
+        id_aula: validarAula(datos.id_aula),
+        fecha_inicio: validarFechaInicio(datos.fecha_inicio),
+        fecha_fin: validarFechaFin(datos.fecha_inicio, datos.fecha_fin),
         horario: validarHorario(datos.horario),
-        plazas: validarPlazas(datos.plazas, datos.aulaId),
-        foto: validarFoto(datos.foto),
+        plazas: validarPlazas(datos.plazas, datos.id_aula),
+        imagen: validarImagen(datos.imagen),
         estado: validarEstado(datos.estado)
     });
 }
@@ -275,32 +312,38 @@ formCurso.addEventListener('submit', (event) => {
     }
 
     // 4. Procesar: los ids y las plazas se guardan como número, no como texto
+    const docente = buscarPorId(docentes, Number(datos.id_docente));
+    const aula = buscarPorId(aulas, Number(datos.id_aula));
     const cursoGuardado = {
         nombre: datos.nombre,
         descripcion: datos.descripcion,
-        docenteId: Number(datos.docenteId),
-        aulaId: Number(datos.aulaId),
-        fechaInicio: datos.fechaInicio,
-        fechaFin: datos.fechaFin,
+        id_docente: Number(datos.id_docente),
+        id_aula: Number(datos.id_aula),
+        fecha_inicio: datos.fecha_inicio,
+        fecha_fin: datos.fecha_fin,
         horario: datos.horario,
         plazas: Number(datos.plazas),
-        foto: datos.foto,
-        estado: datos.estado
+        imagen: datos.imagen,
+        estado: datos.estado,
+        docente: nombreCompleto(docente),
+        aula: aula.nombre
     };
 
+    // PROVISIONAL: hasta tener POST /api/cursos y PUT /api/cursos/:id, el cambio solo se hace
+    // en la lista de esta página y se pierde al recargar
     if (editandoId === null) {
-        cursos.push({ id: nuevoId(cursos), ...cursoGuardado });
+        const nuevoIdCurso = Math.max(0, ...cursos.map(c => c.id_curso)) + 1;
+        cursos.push({ id_curso: nuevoIdCurso, plazas_ocupadas: 0, ...cursoGuardado });
     } else {
         // Recorremos el array y solo cambiamos el curso con ese id
         cursos = cursos.map(c => {
-            if (c.id === editandoId) {
+            if (c.id_curso === editandoId) {
                 return { ...c, ...cursoGuardado };
             }
             return c;
         });
     }
 
-    guardarLista(CLAVE_CURSOS, cursos);
     renderCursos();
     modal.hide();
 });
@@ -343,7 +386,7 @@ buscador.addEventListener('input', (event) => {
 });
 
 function borrarCurso(id) {
-    const curso = cursos.find(c => c.id === id);
+    const curso = cursos.find(c => c.id_curso === id);
     if (!curso) {
         return;
     }
@@ -351,13 +394,13 @@ function borrarCurso(id) {
         return;
     }
 
-    cursos = cursos.filter(c => c.id !== id);
-    guardarLista(CLAVE_CURSOS, cursos);
+    // PROVISIONAL: hasta tener DELETE /api/cursos/:id, solo se quita de la lista de esta página
+    cursos = cursos.filter(c => c.id_curso !== id);
     renderCursos();
 }
 
 function abrirEdicion(id) {
-    const curso = cursos.find(c => c.id === id);
+    const curso = cursos.find(c => c.id_curso === id);
     if (!curso) {
         return;
     }
@@ -370,4 +413,4 @@ function abrirEdicion(id) {
     modal.show();
 }
 
-renderCursos();
+cargarCursos();
