@@ -12,6 +12,7 @@
   "author": "Carlos Vizcaino Rigol, Gabriel Fuertes Gonzalez",
   "license": "ISC",
   "dependencies": {
+    "express": "^4.22.3",
     "mariadb": "^3.5.5"
   }
 }
