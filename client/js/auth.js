@@ -1,10 +1,18 @@
-// usuarios_iniciales y CLAVE_USUARIOS vienen de datos.js; mostrarMensaje, de utils.js; iniciarSesion y guardarAviso, de sesion.js; leerPreferencias..., de preferencias.js
-let usuarios = cargarLista(CLAVE_USUARIOS, usuarios_iniciales);
+// ===== Autenticación: registro y login con fetch a la API del servidor =====
+// La sesión vive en el servidor; la cookie la gestiona el navegador automáticamente.
+// No se guarda nada en localStorage (excepto las preferencias de accesibilidad, que son de utils.js).
 
 const formRegistro = document.getElementById('form-registro');
-const formLogin = document.getElementById('form-login');
+const formLogin    = document.getElementById('form-login');
 
-// Quita el aviso rojo de un campo cuando el usuario escribe en él
+// Muestra un aviso de éxito o de error en el contenedor indicado
+function mostrarAviso(contenedor, tipo, texto) {
+    contenedor.className = `alert alert-${tipo}`;
+    contenedor.textContent = texto;
+    contenedor.classList.remove('d-none');
+}
+
+// Quita el borde rojo de un campo cuando el usuario empieza a escribir en él
 function quitarErrorAlEscribir(form) {
     form.addEventListener('input', (event) => {
         event.target.classList.remove('is-invalid');
@@ -12,8 +20,17 @@ function quitarErrorAlEscribir(form) {
     });
 }
 
-// ===== Registro: validación =====
-function validarNombreUsuario(nombre) {
+// Muestra los errores de campo que devuelve la API ({ campo: 'mensaje' })
+// Reutiliza mostrarErroresFormulario de utils.js
+function pintarErroresApi(form, errores) {
+    if (errores && typeof errores === 'object') {
+        mostrarErroresFormulario(form, errores);
+    }
+}
+
+// ===== Validación en cliente para el registro (duplicada en el servidor; aquí es solo UX) =====
+
+function validarNombreCliente(nombre) {
     if (nombre === '') {
         return 'El nombre es obligatorio.';
     }
@@ -23,31 +40,17 @@ function validarNombreUsuario(nombre) {
     return '';
 }
 
-function validarApellidosUsuario(apellidos) {
-    if (apellidos === '') {
-        return 'Los apellidos son obligatorios.';
-    }
-    if (apellidos.length < 2) {
-        return 'Los apellidos deben tener al menos 2 caracteres.';
-    }
-    return '';
-}
-
-function validarEmailRegistro(email) {
+function validarEmailCliente(email, form) {
     if (email === '') {
         return 'El correo electrónico es obligatorio.';
     }
-    if (formRegistro.elements.email.validity.typeMismatch) {
+    if (form.elements.email.validity.typeMismatch) {
         return 'Introduce un correo válido (por ejemplo, nombre@dominio.es).';
-    }
-    const existe = usuarios.find(u => u.email === email);
-    if (existe) {
-        return 'Ya hay una cuenta con ese correo.';
     }
     return '';
 }
 
-function validarPassword(password) {
+function validarPasswordCliente(password) {
     if (password === '') {
         return 'La contraseña es obligatoria.';
     }
@@ -57,7 +60,7 @@ function validarPassword(password) {
     return '';
 }
 
-function validarPassword2(password, password2) {
+function validarConfirmacion(password, password2) {
     if (password2 === '') {
         return 'Repite la contraseña.';
     }
@@ -67,81 +70,70 @@ function validarPassword2(password, password2) {
     return '';
 }
 
-function validarRegistro(datos) {
-    const errores = {};
-
-    const errorNombre = validarNombreUsuario(datos.nombre);
-    if (errorNombre !== '') {
-        errores.nombre = errorNombre;
-    }
-
-    const errorApellidos = validarApellidosUsuario(datos.apellidos);
-    if (errorApellidos !== '') {
-        errores.apellidos = errorApellidos;
-    }
-
-    const errorEmail = validarEmailRegistro(datos.email);
-    if (errorEmail !== '') {
-        errores.email = errorEmail;
-    }
-
-    const errorPassword = validarPassword(datos.password);
-    if (errorPassword !== '') {
-        errores.password = errorPassword;
-    }
-
-    const errorPassword2 = validarPassword2(datos.password, datos.password2);
-    if (errorPassword2 !== '') {
-        errores.password2 = errorPassword2;
-    }
-
-    return errores;
-}
-
-// ===== Registro: evento =====
+// ===== Registro =====
 if (formRegistro) {
     const mensajeRegistro = document.getElementById('registro-mensaje');
 
-    formRegistro.addEventListener('submit', (event) => {
+    formRegistro.addEventListener('submit', async (event) => {
         event.preventDefault();
         mensajeRegistro.classList.add('d-none');
 
-        // Leer y normalizar (la contraseña NO se recorta)
-        const datos = {
-            nombre: formRegistro.elements.nombre.value.trim(),
-            apellidos: formRegistro.elements.apellidos.value.trim(),
-            email: formRegistro.elements.email.value.trim().toLowerCase(),
-            password: formRegistro.elements.password.value,
-            password2: formRegistro.elements.password2.value
-        };
+        // 1. Leer (la contraseña NO se recorta con trim)
+        const nombre    = formRegistro.elements.nombre.value.trim();
+        const email     = formRegistro.elements.email.value.trim().toLowerCase();
+        const password  = formRegistro.elements.password.value;
+        const password2 = formRegistro.elements.password2.value;
 
-        // Validar y feedback
-        const errores = validarRegistro(datos);
+        // 2. Validación en cliente
+        const errores = {};
+        const eNombre = validarNombreCliente(nombre);
+        if (eNombre !== '') {
+            errores.nombre = eNombre;
+        }
+        const eEmail = validarEmailCliente(email, formRegistro);
+        if (eEmail !== '') {
+            errores.email = eEmail;
+        }
+        const ePassword = validarPasswordCliente(password);
+        if (ePassword !== '') {
+            errores.password = ePassword;
+        }
+        const ePassword2 = validarConfirmacion(password, password2);
+        if (ePassword2 !== '') {
+            errores.password2 = ePassword2;
+        }
+
         mostrarErroresFormulario(formRegistro, errores);
         if (Object.keys(errores).length > 0) {
             return;
         }
 
-        // Procesar: guardar el usuario en el array
-        // Los campos que el usuario no rellena aquí (teléfono, fecha de alta, estado y
-        // preferencias de accesibilidad) nacen con un valor por defecto
-        const nuevoUsuario = {
-            id: nuevoId(usuarios),
-            nombre: datos.nombre,
-            apellidos: datos.apellidos,
-            email: datos.email,
-            password: datos.password,
-            telefono: '',
-            rol: 'alumno',
-            fechaAlta: hoyISO(),
-            estado: 'activo',
-            accesibilidad: leerPreferencias()   // empieza con lo que ya había elegido en este navegador
-        };
-        usuarios.push(nuevoUsuario);
-        guardarLista(CLAVE_USUARIOS, usuarios);
+        // 3. Enviar al servidor
+        try {
+            const respuesta = await fetch('/api/auth/registro', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ nombre, email, password, password2 })
+            });
 
-        formRegistro.reset();
-        mostrarMensaje(mensajeRegistro, 'success', 'Cuenta creada correctamente. Ya puedes iniciar sesión.');
+            const datos = await respuesta.json();
+
+            if (!respuesta.ok) {
+                // Si el servidor devuelve errores por campo (400 o 409), pintarlos
+                if (datos.errores) {
+                    pintarErroresApi(formRegistro, datos.errores);
+                }
+                mostrarAviso(mensajeRegistro, 'danger', datos.error ?? 'Ha ocurrido un error. Inténtalo de nuevo.');
+                return;
+            }
+
+            // Éxito
+            formRegistro.reset();
+            mostrarErroresFormulario(formRegistro, {});
+            mostrarAviso(mensajeRegistro, 'success', datos.mensaje ?? 'Cuenta creada correctamente. Ya puedes iniciar sesión.');
+        } catch (err) {
+            mostrarAviso(mensajeRegistro, 'danger', 'Error de red. Comprueba tu conexión e inténtalo de nuevo.');
+        }
     });
 
     quitarErrorAlEscribir(formRegistro);
@@ -151,14 +143,14 @@ if (formRegistro) {
 if (formLogin) {
     const mensajeLogin = document.getElementById('login-mensaje');
 
-    formLogin.addEventListener('submit', (event) => {
+    formLogin.addEventListener('submit', async (event) => {
         event.preventDefault();
         mensajeLogin.classList.add('d-none');
 
-        const email = formLogin.elements.email.value.trim().toLowerCase();
+        const email    = formLogin.elements.email.value.trim().toLowerCase();
         const password = formLogin.elements.password.value;
 
-        // Campos obligatorios
+        // Validación en cliente (solo campos vacíos)
         const errores = {};
         if (email === '') {
             errores.email = 'Introduce tu correo electrónico.';
@@ -171,31 +163,28 @@ if (formLogin) {
             return;
         }
 
-        // Comparar con el array de usuarios
-        const cuentaExiste = usuarios.find(u => u.email === email);
-        if (!cuentaExiste) {
-            mostrarMensaje(mensajeLogin, 'danger', 'No existe ninguna cuenta con ese correo electrónico.');
-            return;
-        }
-        if (cuentaExiste.password !== password) {
-            mostrarMensaje(mensajeLogin, 'danger', 'La contraseña introducida no es correcta.');
-            return;
-        }
+        try {
+            const respuesta = await fetch('/api/auth/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, password })
+            });
 
-        // Regla de negocio: un usuario inactivo no puede iniciar sesión
-        if (cuentaExiste.estado === 'inactivo') {
-            mostrarMensaje(mensajeLogin, 'danger', 'Tu cuenta está desactivada. Contacta con el centro.');
-            return;
-        }
+            const datos = await respuesta.json();
 
-        // Login correcto: se guarda la sesión y se manda a cada rol a su zona
-        iniciarSesion(cuentaExiste);
-        guardarPreferenciasLocal(normalizarPreferencias(cuentaExiste.accesibilidad));   // se aplican sus preferencias
-        guardarAviso('success', `Bienvenido/a, ${nombreCompleto(cuentaExiste)}.`);
-        if (cuentaExiste.rol === 'admin') {
-            location.href = 'admin-dashboard.html';
-        } else {
-            location.href = 'cursos.html';
+            if (!respuesta.ok) {
+                mostrarAviso(mensajeLogin, 'danger', datos.error ?? 'Credenciales incorrectas.');
+                return;
+            }
+
+            // Login correcto: redirigir según el rol (el servidor guarda la sesión en la cookie)
+            if (datos.rol === 'admin') {
+                location.href = 'admin-dashboard.html';
+            } else {
+                location.href = 'cursos.html';
+            }
+        } catch (err) {
+            mostrarAviso(mensajeLogin, 'danger', 'Error de red. Comprueba tu conexión e inténtalo de nuevo.');
         }
     });
 

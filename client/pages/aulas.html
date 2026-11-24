@@ -27,9 +27,7 @@
                     <li class="nav-item" data-ver="sesion"><a class="nav-link" href="cursos.html">Cursos</a></li>
                     <li class="nav-item" data-ver="sesion"><a class="nav-link" href="docentes.html">Docentes</a></li>
                     <li class="nav-item" data-ver="sesion"><a class="nav-link active" aria-current="page" href="aulas.html">Aulas</a></li>
-                    <li class="nav-item" data-ver="sesion"><a class="nav-link" href="mis-matriculas.html">Mis matrículas</a></li>
-                    <li class="nav-item" data-ver="sesion"><a class="nav-link" href="perfil.html">Perfil</a></li>
-                    <li class="nav-item"><a class="nav-link" href="accesibilidad.html">Accesibilidad</a></li>
+                    <li class="nav-item" data-ver="alumno"><a class="nav-link" href="mis-matriculas.html">Mis matrículas</a></li>
                     <li class="nav-item" data-ver="admin"><a class="nav-link" href="admin-dashboard.html">Administración</a></li>
                     </ul>
                     <div class="d-flex flex-column flex-xl-row align-items-xl-center gap-2" data-ver="invitado">
@@ -38,7 +36,7 @@
                     </div>
                     <div class="d-flex flex-column flex-xl-row align-items-xl-center gap-2" data-ver="sesion">
                         <span id="saludo" class="navbar-text text-white d-none d-xxl-inline"></span>
-                        <a id="btn-salir" class="btn btn-outline-light" href="../index.html">Cerrar sesión</a>
+                        <button id="btn-salir" class="btn btn-outline-light">Cerrar sesión</button>
                     </div>
                 </div>
             </div>
@@ -56,9 +54,8 @@
         <p class="lead">Consulta las aulas del centro, su ubicación, su capacidad y su equipamiento.</p>
 
         <div class="d-flex flex-column flex-md-row gap-2 align-items-md-center mb-3">
-            <button type="button" id="btn-nuevo" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modal-aula">Añadir aula</button>
             <label for="buscador" class="visually-hidden">Buscar aulas</label>
-            <input type="search" id="buscador" class="form-control" placeholder="Buscar aula por nombre…">
+            <input type="search" id="buscador" class="form-control" placeholder="Buscar aula por nombre o edificio…">
             <span id="contador" class="ms-md-auto text-muted" aria-live="polite"></span>
         </div>
 
@@ -68,66 +65,12 @@
         <div id="lista-aulas" class="row"></div>
     </main>
 
-    <!-- Modal para añadir y editar -->
-    <div class="modal fade" id="modal-aula" tabindex="-1" aria-labelledby="modal-aula-titulo" aria-hidden="true">
-        <div class="modal-dialog modal-lg modal-dialog-scrollable">
-            <form id="form-aula" class="modal-content" novalidate>
-                <div class="modal-header">
-                    <h5 class="modal-title" id="modal-aula-titulo">Nueva aula</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
-                </div>
-                <div class="modal-body">
-                    <div class="row g-3">
-                        <div class="col-md-6">
-                            <label for="aula-nombre" class="form-label">Nombre</label>
-                            <input type="text" class="form-control" name="nombre" id="aula-nombre" aria-describedby="error-aula-nombre" required>
-                            <div id="error-aula-nombre" class="invalid-feedback"></div>
-                        </div>
-                        <div class="col-md-6">
-                            <label for="aula-edificio" class="form-label">Edificio</label>
-                            <input type="text" class="form-control" name="edificio" id="aula-edificio" aria-describedby="error-aula-edificio" required>
-                            <div id="error-aula-edificio" class="invalid-feedback"></div>
-                        </div>
-                        <div class="col-md-4">
-                            <label for="aula-planta" class="form-label">Planta (0 = planta baja)</label>
-                            <input type="number" class="form-control" name="planta" id="aula-planta" min="0" step="1" aria-describedby="error-aula-planta" required>
-                            <div id="error-aula-planta" class="invalid-feedback"></div>
-                        </div>
-                        <div class="col-md-4">
-                            <label for="aula-capacidad" class="form-label">Capacidad (personas)</label>
-                            <input type="number" class="form-control" name="capacidad" id="aula-capacidad" min="1" step="1" aria-describedby="error-aula-capacidad" required>
-                            <div id="error-aula-capacidad" class="invalid-feedback"></div>
-                        </div>
-                        <div class="col-md-4">
-                            <label for="aula-estado" class="form-label">Estado</label>
-                            <select class="form-select" name="estado" id="aula-estado" aria-describedby="error-aula-estado" required>
-                                <option value="activo">Activo</option>
-                                <option value="inactivo">Inactivo</option>
-                            </select>
-                            <div id="error-aula-estado" class="invalid-feedback"></div>
-                        </div>
-                        <div class="col-12">
-                            <label for="aula-equipamiento" class="form-label">Equipamiento (opcional)</label>
-                            <textarea class="form-control" name="equipamiento" id="aula-equipamiento" rows="2" aria-describedby="error-aula-equipamiento"></textarea>
-                            <div id="error-aula-equipamiento" class="invalid-feedback"></div>
-                        </div>
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                    <button type="submit" class="btn btn-primary">Enviar</button>
-                </div>
-            </form>
-        </div>
-    </div>
-
     <footer id="pie">
-        <p class="mb-0">© 2026 Centro de Formación. Práctica Obligatoria - Aplicaciones Web.</p>
+        <p class="mb-0">&copy; 2026 Centro de Formación. Práctica Obligatoria - Aplicaciones Web.</p>
     </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="../js/utils.js"></script>
-    <script src="../js/datos.js"></script>
     <script src="../js/sesion.js"></script>
     <script src="../js/navbar.js"></script>
     <script src="../js/aulas.js"></script>

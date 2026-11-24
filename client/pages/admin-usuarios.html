@@ -27,9 +27,6 @@
                     <li class="nav-item" data-ver="sesion"><a class="nav-link" href="cursos.html">Cursos</a></li>
                     <li class="nav-item" data-ver="sesion"><a class="nav-link" href="docentes.html">Docentes</a></li>
                     <li class="nav-item" data-ver="sesion"><a class="nav-link" href="aulas.html">Aulas</a></li>
-                    <li class="nav-item" data-ver="sesion"><a class="nav-link" href="mis-matriculas.html">Mis matrículas</a></li>
-                    <li class="nav-item" data-ver="sesion"><a class="nav-link" href="perfil.html">Perfil</a></li>
-                    <li class="nav-item"><a class="nav-link" href="accesibilidad.html">Accesibilidad</a></li>
                     <li class="nav-item" data-ver="admin"><a class="nav-link active" aria-current="page" href="admin-dashboard.html">Administración</a></li>
                     </ul>
                     <div class="d-flex flex-column flex-xl-row align-items-xl-center gap-2" data-ver="invitado">
@@ -38,7 +35,7 @@
                     </div>
                     <div class="d-flex flex-column flex-xl-row align-items-xl-center gap-2" data-ver="sesion">
                         <span id="saludo" class="navbar-text text-white d-none d-xxl-inline"></span>
-                        <a id="btn-salir" class="btn btn-outline-light" href="../index.html">Cerrar sesión</a>
+                        <button id="btn-salir" class="btn btn-outline-light">Cerrar sesión</button>
                     </div>
                 </div>
             </div>
@@ -54,17 +51,43 @@
             </ol>
         </nav>
         <h1>Admin · Usuarios</h1>
-        <p class="lead">Gestión de las cuentas de usuario y sus roles.</p>
+        <p class="lead">Consulta de las cuentas de usuario registradas.</p>
+
+        <!-- Estado: cargando -->
+        <p id="estado-cargando" class="text-muted">Cargando usuarios…</p>
+
+        <!-- Estado: error -->
+        <div id="estado-error" class="alert alert-danger d-none" role="alert"></div>
+
+        <!-- Estado: éxito -->
+        <div id="contenido-usuarios" class="d-none">
+            <p id="contador" class="text-muted" aria-live="polite"></p>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle" aria-label="Listado de usuarios">
+                    <thead class="table-dark">
+                        <tr>
+                            <th scope="col">#</th>
+                            <th scope="col">Nombre</th>
+                            <th scope="col">Correo electrónico</th>
+                            <th scope="col">Rol</th>
+                            <th scope="col">Registro</th>
+                            <th scope="col">Activo</th>
+                        </tr>
+                    </thead>
+                    <tbody id="filas-usuarios"></tbody>
+                </table>
+            </div>
+        </div>
     </main>
 
     <footer id="pie">
-        <p class="mb-0">© 2026 Centro de Formación. Práctica Obligatoria - Aplicaciones Web.</p>
+        <p class="mb-0">&copy; 2026 Centro de Formación. Práctica Obligatoria - Aplicaciones Web.</p>
     </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="../js/utils.js"></script>
-    <script src="../js/datos.js"></script>
     <script src="../js/sesion.js"></script>
     <script src="../js/navbar.js"></script>
+    <script src="../js/admin-usuarios.js"></script>
 </body>
 </html>

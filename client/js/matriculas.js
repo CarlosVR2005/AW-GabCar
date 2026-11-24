@@ -1,0 +1,174 @@
+// ===== Mis matrículas: carga las matrículas del alumno con fetch =====
+// Solo un alumno autenticado puede ver esta página (data-acceso="alumno").
+// El id del usuario viene de la sesión del servidor; nunca se envía desde el cliente.
+
+const estadoCargando      = document.getElementById('estado-cargando');
+const estadoError         = document.getElementById('estado-error');
+const contenidoMatriculas = document.getElementById('contenido-matriculas');
+
+const sinActivas    = document.getElementById('sin-activas');
+const tablaActivas  = document.getElementById('tabla-activas');
+const filasActivas  = document.getElementById('filas-activas');
+
+const sinCanceladas    = document.getElementById('sin-canceladas');
+const tablaCanceladas  = document.getElementById('tabla-canceladas');
+const filasCancel      = document.getElementById('filas-canceladas');
+
+// Convierte 'AAAA-MM-DD' al formato 'DD/MM/AAAA' para mostrarlo
+function formatoFecha(fecha) {
+    if (!fecha) {
+        return '';
+    }
+    const partes = fecha.split('-');
+    // La fecha puede llegar como 'AAAA-MM-DD HH:MM:SS' (DATETIME); tomamos solo la parte de fecha
+    const soloFecha = partes[0].length === 4 ? `${partes[0]}-${partes[1]}-${partes[2].slice(0, 2)}` : fecha;
+    const p = soloFecha.split('-');
+    return `${p[2]}/${p[1]}/${p[0]}`;
+}
+
+function mostrarError(mensaje) {
+    estadoCargando.classList.add('d-none');
+    estadoError.textContent = mensaje;
+    estadoError.classList.remove('d-none');
+}
+
+// Crea una fila <tr> para una matrícula activa (con botón de cancelar)
+function crearFilaActiva(matricula) {
+    const tr = document.createElement('tr');
+
+    const tdCurso = document.createElement('td');
+    const enlace = document.createElement('a');
+    enlace.href = `detalle-curso.html?id=${matricula.id_curso}`;
+    enlace.textContent = matricula.nombre_curso;
+    tdCurso.append(enlace);
+
+    const tdFecha = document.createElement('td');
+    tdFecha.textContent = formatoFecha(matricula.fecha_matricula);
+
+    const tdAccion = document.createElement('td');
+    const btnCancelar = document.createElement('button');
+    btnCancelar.type = 'button';
+    btnCancelar.className = 'btn btn-sm btn-outline-danger';
+    btnCancelar.textContent = 'Cancelar matrícula';
+    btnCancelar.dataset.id = matricula.id_matricula;
+    btnCancelar.dataset.nombre = matricula.nombre_curso;
+    tdAccion.append(btnCancelar);
+
+    tr.append(tdCurso, tdFecha, tdAccion);
+    return tr;
+}
+
+// Crea una fila <tr> para una matrícula cancelada (sin acciones; Carlos añadirá el botón de reactivar)
+function crearFilaCancelada(matricula) {
+    const tr = document.createElement('tr');
+    tr.className = 'text-muted';
+
+    const tdCurso = document.createElement('td');
+    tdCurso.textContent = matricula.nombre_curso;
+
+    const tdFecha = document.createElement('td');
+    tdFecha.textContent = formatoFecha(matricula.fecha_matricula);
+
+    tr.append(tdCurso, tdFecha);
+    return tr;
+}
+
+function pintarMatriculas(matriculas) {
+    estadoCargando.classList.add('d-none');
+    contenidoMatriculas.classList.remove('d-none');
+
+    const activas    = matriculas.filter(m => m.estado === 'activa');
+    const canceladas = matriculas.filter(m => m.estado === 'cancelada');
+
+    // Activas
+    if (activas.length === 0) {
+        sinActivas.classList.remove('d-none');
+        tablaActivas.classList.add('d-none');
+    } else {
+        sinActivas.classList.add('d-none');
+        const fragmento = document.createDocumentFragment();
+        activas.forEach(m => fragmento.append(crearFilaActiva(m)));
+        filasActivas.replaceChildren(fragmento);
+        tablaActivas.classList.remove('d-none');
+    }
+
+    // Canceladas
+    if (canceladas.length === 0) {
+        sinCanceladas.classList.remove('d-none');
+        tablaCanceladas.classList.add('d-none');
+    } else {
+        sinCanceladas.classList.add('d-none');
+        const fragmento = document.createDocumentFragment();
+        canceladas.forEach(m => fragmento.append(crearFilaCancelada(m)));
+        filasCancel.replaceChildren(fragmento);
+        tablaCanceladas.classList.remove('d-none');
+    }
+}
+
+// ===== Cancelar matrícula =====
+// Delegación de eventos en la tabla de activas
+tablaActivas.addEventListener('click', async (event) => {
+    const btn = event.target.closest('.btn-outline-danger');
+    if (!btn) {
+        return;
+    }
+
+    const id      = btn.dataset.id;
+    const nombre  = btn.dataset.nombre;
+
+    if (!confirm(`¿Cancelar tu matrícula en "${nombre}"?`)) {
+        return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = 'Cancelando…';
+
+    try {
+        const respuesta = await fetch(`/api/matriculas/${id}/cancelar`, {
+            method: 'PATCH'
+        });
+
+        if (!respuesta.ok) {
+            const datos = await respuesta.json();
+            alert(datos.error ?? 'No se ha podido cancelar la matrícula.');
+            btn.disabled = false;
+            btn.textContent = 'Cancelar matrícula';
+            return;
+        }
+
+        // Recargar la lista para reflejar el cambio
+        cargarMatriculas();
+    } catch (err) {
+        alert('Error de red. Inténtalo de nuevo.');
+        btn.disabled = false;
+        btn.textContent = 'Cancelar matrícula';
+    }
+});
+
+// ===== Carga inicial =====
+async function cargarMatriculas() {
+    estadoCargando.classList.remove('d-none');
+    contenidoMatriculas.classList.add('d-none');
+    estadoError.classList.add('d-none');
+
+    try {
+        const respuesta = await fetch('/api/matriculas/mias');
+
+        if (respuesta.status === 401) {
+            mostrarError('Debes iniciar sesión para ver tus matrículas.');
+            return;
+        }
+        if (!respuesta.ok) {
+            const datos = await respuesta.json();
+            mostrarError(datos.error ?? 'No se han podido cargar las matrículas.');
+            return;
+        }
+
+        const matriculas = await respuesta.json();
+        pintarMatriculas(matriculas);
+    } catch (err) {
+        mostrarError('Error de red. Comprueba tu conexión e inténtalo de nuevo.');
+    }
+}
+
+cargarMatriculas();

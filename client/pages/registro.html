@@ -27,9 +27,7 @@
                     <li class="nav-item" data-ver="sesion"><a class="nav-link" href="cursos.html">Cursos</a></li>
                     <li class="nav-item" data-ver="sesion"><a class="nav-link" href="docentes.html">Docentes</a></li>
                     <li class="nav-item" data-ver="sesion"><a class="nav-link" href="aulas.html">Aulas</a></li>
-                    <li class="nav-item" data-ver="sesion"><a class="nav-link" href="mis-matriculas.html">Mis matrículas</a></li>
-                    <li class="nav-item" data-ver="sesion"><a class="nav-link" href="perfil.html">Perfil</a></li>
-                    <li class="nav-item"><a class="nav-link" href="accesibilidad.html">Accesibilidad</a></li>
+                    <li class="nav-item" data-ver="alumno"><a class="nav-link" href="mis-matriculas.html">Mis matrículas</a></li>
                     <li class="nav-item" data-ver="admin"><a class="nav-link" href="admin-dashboard.html">Administración</a></li>
                     </ul>
                     <div class="d-flex flex-column flex-xl-row align-items-xl-center gap-2" data-ver="invitado">
@@ -38,7 +36,7 @@
                     </div>
                     <div class="d-flex flex-column flex-xl-row align-items-xl-center gap-2" data-ver="sesion">
                         <span id="saludo" class="navbar-text text-white d-none d-xxl-inline"></span>
-                        <a id="btn-salir" class="btn btn-outline-light" href="../index.html">Cerrar sesión</a>
+                        <button id="btn-salir" class="btn btn-outline-light">Cerrar sesión</button>
                     </div>
                 </div>
             </div>
@@ -63,11 +61,7 @@
                         <input type="text" class="form-control" name="nombre" id="registro-nombre" autocomplete="given-name" aria-describedby="error-registro-nombre" required>
                         <div id="error-registro-nombre" class="invalid-feedback"></div>
                     </div>
-                    <div class="mb-3">
-                        <label for="registro-apellidos" class="form-label">Apellidos</label>
-                        <input type="text" class="form-control" name="apellidos" id="registro-apellidos" autocomplete="family-name" aria-describedby="error-registro-apellidos" required>
-                        <div id="error-registro-apellidos" class="invalid-feedback"></div>
-                    </div>
+
                     <div class="mb-3">
                         <label for="registro-email" class="form-label">Correo electrónico</label>
                         <input type="email" class="form-control" name="email" id="registro-email" autocomplete="email" aria-describedby="error-registro-email" required>
@@ -96,7 +90,6 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="../js/utils.js"></script>
-    <script src="../js/datos.js"></script>
     <script src="../js/sesion.js"></script>
     <script src="../js/navbar.js"></script>
     <script src="../js/auth.js"></script>

@@ -1,0 +1,30 @@
+// ===== Modelo de usuarios: consultas SQL sobre la tabla usuarios =====
+import pool from '../config/db.js';
+
+// Busca un usuario por email (para login y para comprobar unicidad en el registro)
+export async function obtenerUsuarioPorEmail(email) {
+    const filas = await pool.query(
+        'SELECT id_usuario, nombre, email, password, rol, activo FROM usuarios WHERE email = ?',
+        [email]
+    );
+    return filas[0];
+}
+
+// Crea un usuario nuevo y devuelve su id
+export async function crearUsuario(datos) {
+    const resultado = await pool.query(
+        `INSERT INTO usuarios (nombre, email, password, rol)
+         VALUES (?, ?, ?, 'alumno')`,
+        [datos.nombre, datos.email, datos.password]
+    );
+    return resultado.insertId;
+}
+
+// Lista todos los usuarios SIN el campo password (para el panel del admin)
+export async function obtenerTodosLosUsuarios() {
+    return await pool.query(
+        `SELECT id_usuario, nombre, email, rol, fecha_registro, activo
+         FROM usuarios
+         ORDER BY fecha_registro DESC`
+    );
+}

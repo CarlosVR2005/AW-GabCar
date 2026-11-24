@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="../css/stylesheet.css">
     <script src="../js/preferencias.js"></script>
 </head>
-<body data-raiz="../" data-acceso="privada">
+<body data-raiz="../" data-acceso="alumno">
     <a class="visually-hidden-focusable d-block bg-light text-dark text-center p-2" href="#contenido">Saltar al contenido principal</a>
     <header id="cabecera">
         <nav class="navbar navbar-expand-xl navbar-aw sticky-top shadow-sm" data-bs-theme="dark" aria-label="Navegación principal">
@@ -27,9 +27,7 @@
                     <li class="nav-item" data-ver="sesion"><a class="nav-link" href="cursos.html">Cursos</a></li>
                     <li class="nav-item" data-ver="sesion"><a class="nav-link" href="docentes.html">Docentes</a></li>
                     <li class="nav-item" data-ver="sesion"><a class="nav-link" href="aulas.html">Aulas</a></li>
-                    <li class="nav-item" data-ver="sesion"><a class="nav-link active" aria-current="page" href="mis-matriculas.html">Mis matrículas</a></li>
-                    <li class="nav-item" data-ver="sesion"><a class="nav-link" href="perfil.html">Perfil</a></li>
-                    <li class="nav-item"><a class="nav-link" href="accesibilidad.html">Accesibilidad</a></li>
+                    <li class="nav-item" data-ver="alumno"><a class="nav-link active" aria-current="page" href="mis-matriculas.html">Mis matrículas</a></li>
                     <li class="nav-item" data-ver="admin"><a class="nav-link" href="admin-dashboard.html">Administración</a></li>
                     </ul>
                     <div class="d-flex flex-column flex-xl-row align-items-xl-center gap-2" data-ver="invitado">
@@ -38,7 +36,7 @@
                     </div>
                     <div class="d-flex flex-column flex-xl-row align-items-xl-center gap-2" data-ver="sesion">
                         <span id="saludo" class="navbar-text text-white d-none d-xxl-inline"></span>
-                        <a id="btn-salir" class="btn btn-outline-light" href="../index.html">Cerrar sesión</a>
+                        <button id="btn-salir" class="btn btn-outline-light">Cerrar sesión</button>
                     </div>
                 </div>
             </div>
@@ -53,17 +51,57 @@
             </ol>
         </nav>
         <h1>Mis matrículas</h1>
-        <p class="lead">Consulta los cursos en los que estás matriculado.</p>
+        <p class="lead">Cursos en los que estás o has estado matriculado.</p>
+
+        <!-- Estado: cargando -->
+        <p id="estado-cargando" class="text-muted">Cargando matrículas…</p>
+
+        <!-- Estado: error -->
+        <div id="estado-error" class="alert alert-danger d-none" role="alert"></div>
+
+        <!-- Estado: éxito -->
+        <div id="contenido-matriculas" class="d-none">
+            <!-- Matrículas activas -->
+            <h2 class="h4 mt-3">Matrículas activas</h2>
+            <p id="sin-activas" class="text-muted d-none">No tienes matrículas activas.</p>
+            <div class="table-responsive">
+                <table id="tabla-activas" class="table table-hover align-middle d-none" aria-label="Matrículas activas">
+                    <thead class="table-dark">
+                        <tr>
+                            <th scope="col">Curso</th>
+                            <th scope="col">Fecha de matrícula</th>
+                            <th scope="col">Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody id="filas-activas"></tbody>
+                </table>
+            </div>
+
+            <!-- Matrículas canceladas -->
+            <h2 class="h4 mt-4">Matrículas canceladas</h2>
+            <p id="sin-canceladas" class="text-muted d-none">No tienes matrículas canceladas.</p>
+            <div class="table-responsive">
+                <table id="tabla-canceladas" class="table table-hover align-middle d-none" aria-label="Matrículas canceladas">
+                    <thead class="table-secondary">
+                        <tr>
+                            <th scope="col">Curso</th>
+                            <th scope="col">Fecha de cancelación</th>
+                        </tr>
+                    </thead>
+                    <tbody id="filas-canceladas"></tbody>
+                </table>
+            </div>
+        </div>
     </main>
 
     <footer id="pie">
-        <p class="mb-0">© 2026 Centro de Formación. Práctica Obligatoria - Aplicaciones Web.</p>
+        <p class="mb-0">&copy; 2026 Centro de Formación. Práctica Obligatoria - Aplicaciones Web.</p>
     </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="../js/utils.js"></script>
-    <script src="../js/datos.js"></script>
     <script src="../js/sesion.js"></script>
     <script src="../js/navbar.js"></script>
+    <script src="../js/matriculas.js"></script>
 </body>
 </html>
