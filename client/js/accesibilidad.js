@@ -1,5 +1,6 @@
 // Página "Accesibilidad": el formulario cambia las preferencias y se aplican al momento.
-// leerPreferencias, aplicarPreferencias... vienen de preferencias.js; usuarioActual y guardarAccesibilidadUsuario, de sesion.js
+// leerPreferencias, aplicarPreferencias... vienen de preferencias.js
+// Las preferencias se guardan solo en este navegador (localStorage): la tabla usuarios no tiene campos para ellas.
 const formAccesibilidad = document.getElementById('form-accesibilidad');
 const btnRestablecer = document.getElementById('btn-restablecer');
 const estadoGuardado = document.getElementById('estado-guardado');
@@ -18,11 +19,10 @@ function leerDelFormulario() {
     return normalizarPreferencias(eleccion);
 }
 
-// Aplica las preferencias, las guarda en el navegador y, si hay sesión, también en el perfil del usuario
+// Aplica las preferencias y las guarda en el navegador
 function guardarYAplicar(preferencias) {
     aplicarPreferencias(preferencias);
     guardarPreferenciasLocal(preferencias);
-    guardarAccesibilidadUsuario(preferencias);
     estadoGuardado.textContent = 'Preferencias guardadas.';
 }
 
@@ -40,8 +40,4 @@ btnRestablecer.addEventListener('click', () => {
 
 // Al cargar: el formulario refleja lo que hay guardado, y se explica dónde se guardan los cambios
 mostrarEnFormulario(leerPreferencias());
-if (usuarioActual() === null) {
-    dondeSeGuardan.textContent = 'Se guardan en este navegador. Si inicias sesión, se usarán las preferencias guardadas en tu cuenta.';
-} else {
-    dondeSeGuardan.textContent = 'Se guardan en este navegador y en tu perfil, así que te acompañan cuando inicies sesión.';
-}
+dondeSeGuardan.textContent = 'Se guardan en este navegador: se aplican en todas las páginas, con o sin sesión.';

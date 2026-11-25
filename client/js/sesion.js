@@ -1,61 +1,55 @@
 // ===== Sesión de usuario, permisos y avisos entre páginas =====
-// usuarios_iniciales y CLAVE_USUARIOS vienen de datos.js; cargarLista y buscarPorId, de utils.js
-const CLAVE_SESION = 'aw_sesion';
+// La sesión vive en el SERVIDOR (express-session): el navegador solo guarda la cookie con el id de sesión.
+// Para saber quién está conectado se pregunta a GET /api/auth/sesion, que devuelve
+// { id_usuario, nombre, rol } o null. Aquí no se guarda nada del usuario en localStorage ni en sessionStorage.
 const CLAVE_AVISO = 'aw_aviso';
 
-// La sesión vive en sessionStorage: se borra al cerrar la pestaña.
-// Solo se guarda el id del usuario (nunca la contraseña). Cada vez que se pregunta quién
-// es el usuario se busca en la lista, así un cambio de estado o de rol se aplica al momento.
-function iniciarSesion(usuario) {
-    sessionStorage.setItem(CLAVE_SESION, JSON.stringify({ usuarioId: usuario.id }));
+let usuarioSesion = null;   // el usuario conectado, o null; se rellena al cargar la página
+
+// Pregunta al servidor quién está conectado. Si no hay respuesta, se trata como "sin sesión".
+async function cargarSesion() {
+    try {
+        const respuesta = await fetch('/api/auth/sesion');
+        if (respuesta.ok) {
+            usuarioSesion = await respuesta.json();
+        }
+    } catch (error) {
+        usuarioSesion = null;
+    }
+    return usuarioSesion;
 }
 
-function cerrarSesion() {
-    sessionStorage.removeItem(CLAVE_SESION);
-}
+// Promesa que se cumple cuando ya se sabe quién es el usuario.
+// navbar.js y los scripts de cada página esperan a ella (sesionLista.then(...)) antes de usar
+// usuarioActual() o esAdmin(); si no, preguntarían antes de que llegue la respuesta del servidor.
+const sesionLista = cargarSesion();
 
 // Devuelve el usuario con sesión iniciada, o null si no hay ninguno
 function usuarioActual() {
-    const guardada = JSON.parse(sessionStorage.getItem(CLAVE_SESION));   // null si no hay sesión
-    if (guardada === null) {
-        return null;
-    }
-
-    const usuarios = cargarLista(CLAVE_USUARIOS, usuarios_iniciales);
-    const usuario = buscarPorId(usuarios, guardada.usuarioId);
-
-    // Si el usuario ya no existe o lo han desactivado, la sesión deja de valer
-    if (!usuario || usuario.estado === 'inactivo') {
-        cerrarSesion();
-        return null;
-    }
-    return usuario;
+    return usuarioSesion;
 }
 
 function esAdmin() {
-    const usuario = usuarioActual();
-    return usuario !== null && usuario.rol === 'admin';
+    return usuarioSesion !== null && usuarioSesion.rol === 'admin';
 }
 
-// Guarda las preferencias de accesibilidad en el perfil del usuario con sesión (si no hay sesión, no hace nada)
-function guardarAccesibilidadUsuario(preferencias) {
-    const usuario = usuarioActual();
-    if (usuario === null) {
-        return;
-    }
+function esAlumno() {
+    return usuarioSesion !== null && usuarioSesion.rol === 'alumno';
+}
 
-    const usuarios = cargarLista(CLAVE_USUARIOS, usuarios_iniciales);
-    const actualizados = usuarios.map(u => {
-        if (u.id === usuario.id) {
-            return { ...u, accesibilidad: { ...preferencias } };
-        }
-        return u;
-    });
-    guardarLista(CLAVE_USUARIOS, actualizados);
+// Cierra la sesión en el servidor (destruye la sesión y borra la cookie)
+async function cerrarSesion() {
+    try {
+        await fetch('/api/auth/logout', { method: 'POST' });
+    } catch (error) {
+        // Aunque falle la red, en esta página se deja de considerar al usuario como conectado
+    }
+    usuarioSesion = null;
 }
 
 // ===== Avisos que viajan de una página a la siguiente =====
 // Ejemplo: al cerrar sesión se guarda "Has cerrado sesión" y la página de inicio lo muestra una vez.
+// Es solo un mensaje para la interfaz (no tiene nada que ver con la sesión), por eso puede ir en sessionStorage.
 function guardarAviso(tipo, texto) {
     sessionStorage.setItem(CLAVE_AVISO, JSON.stringify({ tipo, texto }));
 }
@@ -67,8 +61,11 @@ function leerAviso() {
     return aviso;
 }
 
-// ===== Control de acceso =====
-// nivel: 'publica' (cualquiera), 'privada' (cualquier usuario con sesión) o 'admin' (solo administradores)
+// ===== Control de acceso a las páginas =====
+// Es solo para la interfaz (no enseñar una página a quien no puede usarla). Quien de verdad
+// protege los datos es el servidor, que comprueba la sesión y el rol en cada petición a la API.
+// nivel: 'publica' (cualquiera), 'privada' (cualquier usuario con sesión),
+//        'alumno' (solo alumnos) o 'admin' (solo administradores)
 // Devuelve null si se puede entrar, o { destino, tipo, texto } con adónde mandar al visitante y por qué.
 function comprobarAcceso(nivel) {
     if (nivel === 'publica') {
@@ -81,6 +78,9 @@ function comprobarAcceso(nivel) {
     }
     if (nivel === 'admin' && usuario.rol !== 'admin') {
         return { destino: 'index.html', tipo: 'danger', texto: 'No tienes permisos para acceder a esa página.' };
+    }
+    if (nivel === 'alumno' && usuario.rol !== 'alumno') {
+        return { destino: 'index.html', tipo: 'danger', texto: 'Esa página es solo para alumnos.' };
     }
     return null;
 }

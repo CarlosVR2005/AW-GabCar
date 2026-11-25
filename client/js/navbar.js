@@ -1,23 +1,25 @@
 // ===== Navbar: el HTML del menú está escrito en cada página; este script solo lo ajusta según la sesión =====
-// usuarioActual, exigirAcceso, cerrarSesion, guardarAviso y leerAviso vienen de sesion.js
+// sesionLista, usuarioActual, exigirAcceso, cerrarSesion, guardarAviso y leerAviso vienen de sesion.js
 // Cada página trae <body data-raiz="../" data-acceso="privada">: la ruta de vuelta a client/ y quién puede entrar.
 const raiz = document.body.dataset.raiz;
 const nivelAcceso = document.body.dataset.acceso;
 
-// En el HTML, los elementos que no ve todo el mundo llevan data-ver="sesion", "admin" o "invitado".
+// En el HTML, los elementos que no ve todo el mundo llevan data-ver="invitado", "sesion", "alumno" o "admin".
 // Aquí se ocultan (clase d-none de Bootstrap) los que no corresponden al visitante actual.
 function ajustarMenu() {
     const usuario = usuarioActual();               // null si no hay sesión
 
     for (const elemento of document.querySelectorAll('[data-ver]')) {
         const quien = elemento.dataset.ver;
-        let visible;
+        let visible = false;
 
         if (quien === 'invitado') {
             visible = usuario === null;
         } else if (quien === 'sesion') {
             visible = usuario !== null;
-        } else {                                   // 'admin'
+        } else if (quien === 'alumno') {
+            visible = usuario !== null && usuario.rol === 'alumno';
+        } else if (quien === 'admin') {
             visible = usuario !== null && usuario.rol === 'admin';
         }
 
@@ -29,13 +31,17 @@ function ajustarMenu() {
     if (usuario !== null) {
         document.getElementById('saludo').textContent = `Hola, ${usuario.nombre}`;
     }
+
+    // Hasta aquí, el CSS tenía ocultos todos los [data-ver] para que no "parpadeen" mientras llega la sesión
+    document.body.classList.add('sesion-lista');
 }
 
-// "Cerrar sesión" es un enlace a la página de inicio: al pulsarlo se borra la sesión y el navegador sigue el enlace
+// "Cerrar sesión": se cierra la sesión en el servidor y se vuelve a la página de inicio con un aviso
 function activarCerrarSesion() {
-    document.getElementById('btn-salir').addEventListener('click', () => {
-        cerrarSesion();
+    document.getElementById('btn-salir').addEventListener('click', async () => {
+        await cerrarSesion();
         guardarAviso('info', 'Has cerrado sesión.');
+        location.href = raiz + 'index.html';
     });
 }
 
@@ -58,9 +64,12 @@ function mostrarAvisoPendiente() {
     document.getElementById('cabecera').after(contenedor);
 }
 
-// Primero se comprueba el acceso; si no se puede entrar, ya se ha redirigido y no se hace nada más
-if (exigirAcceso(nivelAcceso, raiz)) {
-    ajustarMenu();
-    activarCerrarSesion();
-    mostrarAvisoPendiente();
-}
+// Primero se espera a saber quién es el usuario (lo pregunta sesion.js al servidor).
+// Después se comprueba el acceso; si no se puede entrar, ya se ha redirigido y no se hace nada más.
+sesionLista.then(() => {
+    if (exigirAcceso(nivelAcceso, raiz)) {
+        ajustarMenu();
+        activarCerrarSesion();
+        mostrarAvisoPendiente();
+    }
+});

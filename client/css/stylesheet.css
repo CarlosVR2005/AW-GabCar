@@ -233,3 +233,9 @@ html[data-contraste="alto"] :focus-visible {
     outline: 3px solid #ffeb3b;
     outline-offset: 2px;
 }
+
+/* Mientras sesion.js pregunta al servidor quién es el usuario, los elementos que dependen
+   del rol (data-ver) no se muestran; navbar.js añade la clase sesion-lista al <body> cuando ya lo sabe */
+body:not(.sesion-lista) [data-ver] {
+    visibility: hidden;
+}

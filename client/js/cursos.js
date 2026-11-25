@@ -2,6 +2,7 @@
 // docentes_iniciales, aulas_iniciales, CLAVE_*, ESTADOS vienen de datos.js
 // mostrarErroresFormulario, rellenarSelect, leerFormulario, etc. vienen de utils.js
 // raiz (la ruta de vuelta a client/, "../" en las páginas de pages/) viene de navbar.js
+// sesionLista y esAdmin vienen de sesion.js
 // Los nombres de los campos son los mismos que las columnas de la tabla cursos de la BD
 const CAMPOS_CURSO = ['nombre', 'descripcion', 'id_docente', 'id_aula', 'fecha_inicio', 'fecha_fin', 'horario', 'plazas', 'imagen', 'estado'];
 
@@ -23,9 +24,9 @@ const tituloModal = document.getElementById('modal-curso-titulo');
 const btnGuardar = formCurso.querySelector('button[type="submit"]');
 const modal = new bootstrap.Modal(modalEl);
 
-// Solo el administrador gestiona (añade, edita y borra); el alumno únicamente consulta
-const puedeEditar = esAdmin();
-document.getElementById('btn-nuevo').classList.toggle('d-none', !puedeEditar);
+// Solo el administrador gestiona (añade, edita y borra); el alumno únicamente consulta.
+// Se decide en el arranque (al final del archivo), cuando ya se sabe quién es el usuario.
+let puedeEditar = false;
 
 // ===== Desplegables de docente y aula (se rellenan una vez al cargar la página) =====
 rellenarSelect(formCurso.elements.id_docente, docentes, 'Elige un docente…', nombreCompleto);
@@ -413,4 +414,11 @@ function abrirEdicion(id) {
     modal.show();
 }
 
-cargarCursos();
+// ===== Arranque =====
+// Primero se espera a saber quién es el usuario (sesion.js lo pregunta al servidor):
+// solo el admin ve el botón "Añadir curso" y los botones de editar y borrar de las tarjetas.
+sesionLista.then(() => {
+    puedeEditar = esAdmin();
+    document.getElementById('btn-nuevo').classList.toggle('d-none', !puedeEditar);
+    cargarCursos();
+});
