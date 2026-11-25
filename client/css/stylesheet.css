@@ -239,3 +239,13 @@ html[data-contraste="alto"] :focus-visible {
 body:not(.sesion-lista) [data-ver] {
     visibility: hidden;
 }
+
+/* Contraste: los botones Editar y Borrar del pie gris de las tarjetas necesitaban un tono más oscuro (WCAG AA) */
+.card-footer .btn-outline-primary {
+    --bs-btn-color: #0a58ca;
+    --bs-btn-border-color: #0a58ca;
+}
+.card-footer .btn-outline-danger {
+    --bs-btn-color: #b02a37;
+    --bs-btn-border-color: #b02a37;
+}
