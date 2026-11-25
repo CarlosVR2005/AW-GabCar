@@ -56,15 +56,15 @@ main {
 
 /* El logo es una imagen apaisada con mucho margen blanco: se recorta a un cuadrado centrado */
 .hero-logo {
-    max-width: 280px;
-    aspect-ratio: 1 / 1;
+    max-width: 380px;
+    padding: 1.5rem;
     overflow: hidden;
 }
 
 .hero-logo img {
     width: 100%;
-    height: 100%;
-    object-fit: cover;
+    height: auto;
+    display: block;
 }
 
 /* Círculo numerado de "Cómo empezar" */
@@ -83,6 +83,7 @@ main {
 
 .card-img-top{
     height: 180px; object-fit: cover;
+    object-position: center 20%;   /* en las fotos de los docentes se ve la cara */
 }
 
 .card {
@@ -248,4 +249,16 @@ body:not(.sesion-lista) [data-ver] {
 .card-footer .btn-outline-danger {
     --bs-btn-color: #b02a37;
     --bs-btn-border-color: #b02a37;
+}
+
+/* Imágenes de la portada y del panel de administración */
+.banner-portada {
+    max-width: 760px;
+    width: 100%;
+}
+
+.icono-bloque {
+    width: 72px;
+    height: auto;
+    border-radius: var(--radio-borde);
 }
