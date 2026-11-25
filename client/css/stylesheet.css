@@ -262,3 +262,17 @@ body:not(.sesion-lista) [data-ver] {
     height: auto;
     border-radius: var(--radio-borde);
 }
+
+/* Fotos de docentes: casi cuadradas, se muestran enteras (sin el recorte de 180px de las tarjetas de curso) */
+.card-img-top.foto-docente {
+    height: auto;
+    aspect-ratio: 1 / 1;
+    object-position: center top;
+}
+
+/* Icono del botón "Cerrar sesión" */
+.icono-boton {
+    height: 24px;
+    width: auto;
+    border-radius: 4px;
+}

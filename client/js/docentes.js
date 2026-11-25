@@ -77,7 +77,7 @@ function crearTarjeta(docente) {
     // Fotografía (solo si hay ruta; hasta que salga aw_datos.sql puede ser null)
     if (foto) {
         const img = document.createElement('img');
-        img.className = 'card-img-top';
+        img.className = 'card-img-top foto-docente';
         img.src = `../${foto}`;
         img.alt = `Fotografía de ${nombre}`;
         card.append(img);
