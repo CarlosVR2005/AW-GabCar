@@ -1,16 +1,16 @@
-// El catálogo de cursos se pide al servidor (GET /api/cursos), que lo lee de MariaDB.
-// docentes_iniciales, aulas_iniciales, CLAVE_*, ESTADOS vienen de datos.js
-// mostrarErroresFormulario, rellenarSelect, leerFormulario, etc. vienen de utils.js
+// El catálogo de cursos, los docentes y las aulas se piden al servidor (GET /api/...), que los lee de MariaDB.
+// El admin crea, edita y borra con POST, PUT y DELETE sobre /api/cursos.
+// mostrarErroresFormulario, mostrarMensaje, rellenarSelect, leerFormulario, etc. vienen de utils.js
 // raiz (la ruta de vuelta a client/, "../" en las páginas de pages/) viene de navbar.js
 // sesionLista y esAdmin vienen de sesion.js
 // Los nombres de los campos son los mismos que las columnas de la tabla cursos de la BD
 const CAMPOS_CURSO = ['nombre', 'descripcion', 'id_docente', 'id_aula', 'fecha_inicio', 'fecha_fin', 'horario', 'plazas', 'imagen', 'estado'];
+const ESTADOS = ['activo', 'inactivo'];
+const NUMERO_IMAGENES = 8;   // img/cursos/curso01.png ... curso08.png
 
-let cursos = [];   // se rellena con lo que devuelve la API al cargar la página
-// PROVISIONAL: los desplegables de docente y aula siguen saliendo de datos.js hasta que existan
-// GET /api/docentes y GET /api/aulas
-const docentes = cargarLista(CLAVE_DOCENTES, docentes_iniciales);
-const aulas = cargarLista(CLAVE_AULAS, aulas_iniciales);
+let cursos = [];     // se rellena con lo que devuelve la API al cargar la página
+let docentes = [];   // idem, desde GET /api/docentes (solo los pide el admin, para los desplegables)
+let aulas = [];      // idem, desde GET /api/aulas
 let busqueda = '';
 let editandoId = null;
 
@@ -19,6 +19,8 @@ const buscador = document.getElementById('buscador');
 const listaCursos = document.getElementById('lista-cursos');
 const contador = document.getElementById('contador');
 const sinResultados = document.getElementById('sin-resultados');
+const aviso = document.getElementById('aviso');
+const avisoModal = document.getElementById('aviso-modal');
 const modalEl = document.getElementById('modal-curso');
 const tituloModal = document.getElementById('modal-curso-titulo');
 const btnGuardar = formCurso.querySelector('button[type="submit"]');
@@ -28,10 +30,37 @@ const modal = new bootstrap.Modal(modalEl);
 // Se decide en el arranque (al final del archivo), cuando ya se sabe quién es el usuario.
 let puedeEditar = false;
 
-// ===== Desplegables de docente y aula (se rellenan una vez al cargar la página) =====
-rellenarSelect(formCurso.elements.id_docente, docentes, 'Elige un docente…', nombreCompleto);
-rellenarSelect(formCurso.elements.id_aula, aulas, 'Elige un aula…',
-    aula => `${aula.nombre} (${aula.edificio}, capacidad ${aula.capacidad})`);
+// ===== Desplegable de imagen: las imágenes de los cursos están en client/img/cursos/ =====
+function rellenarImagenes() {
+    const opciones = [new Option('Elige una imagen…', '')];
+    for (let i = 1; i <= NUMERO_IMAGENES; i++) {
+        const numero = String(i).padStart(2, '0');
+        opciones.push(new Option(`Imagen ${i}`, `img/cursos/curso${numero}.png`));
+    }
+    formCurso.elements.imagen.replaceChildren(...opciones);
+}
+rellenarImagenes();
+
+// ===== Avisos de la página =====
+// Mensaje de éxito o error de una acción (por ejemplo, borrar un curso) encima de la lista
+function mostrarAviso(tipo, texto) {
+    mostrarMensaje(aviso, tipo, texto);
+    aviso.classList.remove('d-none');
+}
+
+function ocultarAviso() {
+    aviso.classList.add('d-none');
+}
+
+// Mensaje de error dentro del modal (sesión caducada, sin permiso, fallo del servidor...)
+function mostrarAvisoModal(texto) {
+    mostrarMensaje(avisoModal, 'danger', texto);
+    avisoModal.classList.remove('d-none');
+}
+
+function ocultarAvisoModal() {
+    avisoModal.classList.add('d-none');
+}
 
 // ===== Carga desde la API =====
 // Pide los cursos al servidor y los pinta. Mientras tanto se muestra "Cargando…";
@@ -61,6 +90,28 @@ function mostrarErrorCarga(texto) {
     sinResultados.textContent = texto;
 }
 
+// Docentes y aulas para los desplegables del formulario (solo los necesita el admin)
+async function cargarDocentesYAulas() {
+    try {
+        const [respuestaDocentes, respuestaAulas] = await Promise.all([
+            fetch('/api/docentes'),
+            fetch('/api/aulas')
+        ]);
+        if (!respuestaDocentes.ok || !respuestaAulas.ok) {
+            mostrarAviso('danger', 'No se han podido cargar los docentes y las aulas del formulario.');
+            return;
+        }
+        docentes = await respuestaDocentes.json();
+        aulas = await respuestaAulas.json();
+        rellenarSelect(formCurso.elements.id_docente, docentes, 'Elige un docente…',
+            docente => docente.nombre, 'id_docente');
+        rellenarSelect(formCurso.elements.id_aula, aulas, 'Elige un aula…',
+            aula => `${aula.nombre} (${aula.edificio}, capacidad ${aula.capacidad})`, 'id_aula');
+    } catch (err) {
+        mostrarAviso('danger', 'No se ha podido conectar con el servidor.');
+    }
+}
+
 // ===== Render =====
 // Una línea de la tarjeta: "Docente: Ana Pérez García" (la etiqueta en negrita)
 function crearLinea(etiqueta, valor) {
@@ -72,6 +123,35 @@ function crearLinea(etiqueta, valor) {
 
     p.append(strong, valor);
     return p;
+}
+
+// Pie de la tarjeta: "Ver detalle" para todos; Editar y Borrar solo para el admin
+function crearPie(id_curso) {
+    const footer = document.createElement('div');
+    footer.className = 'card-footer d-flex gap-2';
+
+    const enlace = document.createElement('a');
+    enlace.className = 'btn btn-sm btn-primary';
+    enlace.href = `detalle-curso.html?id=${id_curso}`;
+    enlace.textContent = 'Ver detalle';
+    footer.append(enlace);
+
+    if (puedeEditar) {
+        const btnEditar = document.createElement('button');
+        btnEditar.type = 'button';
+        btnEditar.className = 'btn btn-sm btn-outline-primary btn-editar';
+        btnEditar.textContent = 'Editar';
+        btnEditar.dataset.id = id_curso;
+
+        const btnBorrar = document.createElement('button');
+        btnBorrar.type = 'button';
+        btnBorrar.className = 'btn btn-sm btn-outline-danger btn-borrar';
+        btnBorrar.textContent = 'Borrar';
+        btnBorrar.dataset.id = id_curso;
+
+        footer.append(btnEditar, btnBorrar);
+    }
+    return footer;
 }
 
 function crearTarjeta(curso) {
@@ -128,10 +208,7 @@ function crearTarjeta(curso) {
         crearLinea('Plazas', `${plazas - plazas_ocupadas} libres de ${plazas}`)
     );
 
-    card.append(body);
-    if (puedeEditar) {
-        card.append(crearPieGestion(id_curso));
-    }
+    card.append(body, crearPie(id_curso));
     col.append(card);
     return col;
 }
@@ -170,6 +247,7 @@ function renderCursos() {
 }
 
 // ===== Validación: cada función comprueba un solo campo y devuelve el error, o '' =====
+// Es la validación rápida del navegador; el servidor vuelve a validar todo (la del navegador se puede saltar)
 function validarNombre(nombre) {
     if (nombre === '') {
         return 'El nombre es obligatorio.';
@@ -199,7 +277,7 @@ function validarDocente(idDocente) {
     if (idDocente === '') {
         return 'Elige un docente.';
     }
-    if (!buscarPorId(docentes, Number(idDocente))) {
+    if (!docentes.find(d => d.id_docente === Number(idDocente))) {
         return 'El docente elegido ya no existe.';
     }
     return '';
@@ -209,7 +287,7 @@ function validarAula(idAula) {
     if (idAula === '') {
         return 'Elige un aula.';
     }
-    if (!buscarPorId(aulas, Number(idAula))) {
+    if (!aulas.find(a => a.id_aula === Number(idAula))) {
         return 'El aula elegida ya no existe.';
     }
     return '';
@@ -252,20 +330,17 @@ function validarPlazas(texto, idAula) {
     if (!Number.isInteger(n) || n <= 0) {
         return 'Las plazas deben ser un número entero mayor que 0.';
     }
-    const aula = buscarPorId(aulas, Number(idAula));
+    const aula = aulas.find(a => a.id_aula === Number(idAula));
     if (aula && n > aula.capacidad) {
         return `El aula "${aula.nombre}" solo tiene capacidad para ${aula.capacidad} personas.`;
     }
     return '';
 }
 
-// La imagen es una ruta dentro del proyecto (img/cursos/...), no una URL externa
+// La imagen se elige de un desplegable con las imágenes del proyecto
 function validarImagen(imagen) {
     if (imagen === '') {
-        return 'La imagen es obligatoria.';
-    }
-    if (!imagen.startsWith('img/')) {
-        return 'La imagen debe ser una ruta del proyecto que empiece por img/ (por ejemplo, img/cursos/...).';
+        return 'Elige una imagen.';
     }
     return '';
 }
@@ -294,11 +369,13 @@ function validarCurso(datos) {
     });
 }
 
-formCurso.addEventListener('submit', (event) => {
+// ===== Guardar (alta o edición) =====
+formCurso.addEventListener('submit', async (event) => {
     event.preventDefault();
     if (!puedeEditar) {
         return;
     }
+    ocultarAvisoModal();
 
     // 1. Leer y normalizar
     const datos = leerFormulario(formCurso, CAMPOS_CURSO);
@@ -312,9 +389,8 @@ formCurso.addEventListener('submit', (event) => {
         return;
     }
 
-    // 4. Procesar: los ids y las plazas se guardan como número, no como texto
-    const docente = buscarPorId(docentes, Number(datos.id_docente));
-    const aula = buscarPorId(aulas, Number(datos.id_aula));
+    // 4. Enviar al servidor: los ids y las plazas viajan como número, no como texto.
+    // Alta: POST /api/cursos. Edición: PUT /api/cursos/:id (se envía el curso entero).
     const cursoGuardado = {
         nombre: datos.nombre,
         descripcion: datos.descripcion,
@@ -325,28 +401,56 @@ formCurso.addEventListener('submit', (event) => {
         horario: datos.horario,
         plazas: Number(datos.plazas),
         imagen: datos.imagen,
-        estado: datos.estado,
-        docente: nombreCompleto(docente),
-        aula: aula.nombre
+        estado: datos.estado
     };
 
-    // PROVISIONAL: hasta tener POST /api/cursos y PUT /api/cursos/:id, el cambio solo se hace
-    // en la lista de esta página y se pierde al recargar
-    if (editandoId === null) {
-        const nuevoIdCurso = Math.max(0, ...cursos.map(c => c.id_curso)) + 1;
-        cursos.push({ id_curso: nuevoIdCurso, plazas_ocupadas: 0, ...cursoGuardado });
-    } else {
-        // Recorremos el array y solo cambiamos el curso con ese id
-        cursos = cursos.map(c => {
-            if (c.id_curso === editandoId) {
-                return { ...c, ...cursoGuardado };
-            }
-            return c;
-        });
+    let url = '/api/cursos';
+    let metodo = 'POST';
+    if (editandoId !== null) {
+        url = `/api/cursos/${editandoId}`;
+        metodo = 'PUT';
     }
 
-    renderCursos();
-    modal.hide();
+    btnGuardar.disabled = true;   // evita enviar dos veces con un doble clic
+    try {
+        const respuesta = await fetch(url, {
+            method: metodo,
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(cursoGuardado)
+        });
+        const resultado = await respuesta.json();
+
+        if (!respuesta.ok) {
+            // 400: el servidor devuelve { error, errores: { campo: mensaje } } y se pintan junto a cada campo.
+            // El resto de errores (401, 403, 404, 500) solo traen { error }.
+            if (resultado.errores) {
+                mostrarErroresFormulario(formCurso, resultado.errores);
+            } else {
+                mostrarAvisoModal(resultado.error);
+            }
+            return;
+        }
+
+        // El servidor devuelve el curso ya guardado (con docente, aula y plazas_ocupadas)
+        if (metodo === 'POST') {
+            cursos.push(resultado);
+            mostrarAviso('success', `Curso "${resultado.nombre}" creado.`);
+        } else {
+            cursos = cursos.map(c => {
+                if (c.id_curso === editandoId) {
+                    return resultado;
+                }
+                return c;
+            });
+            mostrarAviso('success', `Curso "${resultado.nombre}" actualizado.`);
+        }
+        renderCursos();
+        modal.hide();
+    } catch (err) {
+        mostrarAvisoModal('No se ha podido conectar con el servidor.');
+    } finally {
+        btnGuardar.disabled = false;
+    }
 });
 
 // Al escribir en un campo, se le quita el aviso rojo (el evento input sube hasta el formulario)
@@ -359,10 +463,14 @@ formCurso.addEventListener('input', (event) => {
 modalEl.addEventListener('hidden.bs.modal', () => {
     formCurso.reset();
     mostrarErroresFormulario(formCurso, {});
+    ocultarAvisoModal();
     editandoId = null;
     tituloModal.textContent = 'Nuevo curso';
     btnGuardar.textContent = 'Enviar';
 });
+
+// Al abrir el modal para un curso nuevo se quita el aviso anterior de la página
+modalEl.addEventListener('show.bs.modal', ocultarAviso);
 
 // ===== Borrar y editar: un único listener en el contenedor =====
 listaCursos.addEventListener('click', (event) => {
@@ -386,7 +494,8 @@ buscador.addEventListener('input', (event) => {
     renderCursos();
 });
 
-function borrarCurso(id) {
+// DELETE /api/cursos/:id. El servidor responde 409 si el curso tiene matrículas (no se puede borrar).
+async function borrarCurso(id) {
     const curso = cursos.find(c => c.id_curso === id);
     if (!curso) {
         return;
@@ -395,9 +504,19 @@ function borrarCurso(id) {
         return;
     }
 
-    // PROVISIONAL: hasta tener DELETE /api/cursos/:id, solo se quita de la lista de esta página
-    cursos = cursos.filter(c => c.id_curso !== id);
-    renderCursos();
+    try {
+        const respuesta = await fetch(`/api/cursos/${id}`, { method: 'DELETE' });
+        const resultado = await respuesta.json();
+        if (!respuesta.ok) {
+            mostrarAviso('danger', resultado.error);
+            return;
+        }
+        cursos = cursos.filter(c => c.id_curso !== id);
+        renderCursos();
+        mostrarAviso('success', resultado.mensaje);
+    } catch (err) {
+        mostrarAviso('danger', 'No se ha podido conectar con el servidor.');
+    }
 }
 
 function abrirEdicion(id) {
@@ -420,5 +539,8 @@ function abrirEdicion(id) {
 sesionLista.then(() => {
     puedeEditar = esAdmin();
     document.getElementById('btn-nuevo').classList.toggle('d-none', !puedeEditar);
+    if (puedeEditar) {
+        cargarDocentesYAulas();
+    }
     cargarCursos();
 });

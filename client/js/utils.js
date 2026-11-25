@@ -74,11 +74,12 @@ function hoyISO() {
 }
 
 // Rellena un <select> con una lista: una opción vacía de aviso y una por elemento.
-// textoDe es la función que decide qué texto se ve en cada opción.
-function rellenarSelect(select, lista, textoInicial, textoDe) {
+// textoDe es la función que decide qué texto se ve en cada opción y campoId es la propiedad
+// del elemento que hace de valor de la opción (por ejemplo 'id_docente').
+function rellenarSelect(select, lista, textoInicial, textoDe, campoId) {
     const opciones = [new Option(textoInicial, '')];
     for (const elemento of lista) {
-        opciones.push(new Option(textoDe(elemento), elemento.id));
+        opciones.push(new Option(textoDe(elemento), elemento[campoId]));
     }
     select.replaceChildren(...opciones);
 }

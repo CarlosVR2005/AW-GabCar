@@ -58,18 +58,30 @@ function crearFilaActiva(matricula) {
     return tr;
 }
 
-// Crea una fila <tr> para una matrícula cancelada (sin acciones; Carlos añadirá el botón de reactivar)
+// Crea una fila <tr> para una matrícula cancelada (con botón para volver a matricularse)
 function crearFilaCancelada(matricula) {
     const tr = document.createElement('tr');
-    tr.className = 'text-muted';
 
     const tdCurso = document.createElement('td');
-    tdCurso.textContent = matricula.nombre_curso;
+    const enlace = document.createElement('a');
+    enlace.href = `detalle-curso.html?id=${matricula.id_curso}`;
+    enlace.textContent = matricula.nombre_curso;
+    tdCurso.append(enlace);
 
     const tdFecha = document.createElement('td');
+    tdFecha.className = 'text-muted';
     tdFecha.textContent = formatoFecha(matricula.fecha_matricula);
 
-    tr.append(tdCurso, tdFecha);
+    const tdAccion = document.createElement('td');
+    const btnReactivar = document.createElement('button');
+    btnReactivar.type = 'button';
+    btnReactivar.className = 'btn btn-sm btn-outline-primary btn-reactivar';
+    btnReactivar.textContent = 'Volver a matricularme';
+    btnReactivar.dataset.id = matricula.id_matricula;
+    btnReactivar.dataset.nombre = matricula.nombre_curso;
+    tdAccion.append(btnReactivar);
+
+    tr.append(tdCurso, tdFecha, tdAccion);
     return tr;
 }
 
@@ -84,6 +96,7 @@ function pintarMatriculas(matriculas) {
     if (activas.length === 0) {
         sinActivas.classList.remove('d-none');
         tablaActivas.classList.add('d-none');
+        filasActivas.replaceChildren();
     } else {
         sinActivas.classList.add('d-none');
         const fragmento = document.createDocumentFragment();
@@ -96,6 +109,7 @@ function pintarMatriculas(matriculas) {
     if (canceladas.length === 0) {
         sinCanceladas.classList.remove('d-none');
         tablaCanceladas.classList.add('d-none');
+        filasCancel.replaceChildren();
     } else {
         sinCanceladas.classList.add('d-none');
         const fragmento = document.createDocumentFragment();
@@ -144,6 +158,47 @@ tablaActivas.addEventListener('click', async (event) => {
         alert('Error de red. Inténtalo de nuevo.');
         btn.disabled = false;
         btn.textContent = 'Cancelar matrícula';
+    }
+});
+
+// ===== Volver a matricularme =====
+// PATCH /api/matriculas/:id { estado: 'activa' }: el servidor comprueba que el curso siga activo y con plazas
+tablaCanceladas.addEventListener('click', async (event) => {
+    const btn = event.target.closest('.btn-reactivar');
+    if (!btn) {
+        return;
+    }
+
+    const id     = btn.dataset.id;
+    const nombre = btn.dataset.nombre;
+
+    if (!confirm(`¿Volver a matricularte en "${nombre}"?`)) {
+        return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = 'Matriculando…';
+
+    try {
+        const respuesta = await fetch(`/api/matriculas/${id}`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ estado: 'activa' })
+        });
+
+        if (!respuesta.ok) {
+            const datos = await respuesta.json();
+            alert(datos.error ?? 'No se ha podido reactivar la matrícula.');
+            btn.disabled = false;
+            btn.textContent = 'Volver a matricularme';
+            return;
+        }
+
+        cargarMatriculas();
+    } catch (err) {
+        alert('Error de red. Inténtalo de nuevo.');
+        btn.disabled = false;
+        btn.textContent = 'Volver a matricularme';
     }
 });
 

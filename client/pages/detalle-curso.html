@@ -92,11 +92,11 @@
                         <dd class="col-sm-8" id="detalle-plazas-total"></dd>
                     </dl>
 
-                    <!-- El botón de matrícula lo conecta Carlos cuando exista POST /api/matriculas -->
-                    <button id="btn-matricular" class="btn btn-primary btn-lg" disabled>
-                        Matricularme (próximamente)
+                    <div id="resultado-matricula" class="alert d-none" role="alert"></div>
+                    <button id="btn-matricular" type="button" class="btn btn-primary btn-lg" disabled>
+                        Matricularme
                     </button>
-                    <p id="aviso-matricula" class="mt-2 text-muted small"></p>
+                    <p id="aviso-matricula" class="mt-2 text-muted small" aria-live="polite"></p>
                 </div>
 
                 <div class="col-lg-4">
