@@ -171,15 +171,20 @@ export async function obtenerMatriculaPorId(id_matricula) {
     return filas[0];
 }
 
-// Todas las matrículas (para el admin), con nombre de alumno y de curso
-export async function obtenerTodasLasMatriculas() {
-    return await pool.query(
-        `SELECT m.id_matricula, m.id_usuario, m.id_curso, m.fecha_matricula, m.estado,
-                u.nombre AS nombre_usuario, u.email,
-                c.nombre AS nombre_curso
-         FROM matriculas m
-         JOIN usuarios u ON u.id_usuario = m.id_usuario
-         JOIN cursos c ON c.id_curso = m.id_curso
-         ORDER BY m.fecha_matricula DESC`
-    );
+// Todas las matrículas (para el admin), con nombre de alumno y de curso.
+// Si se indica un estado ('activa' o 'cancelada') solo devuelve las de ese estado.
+export async function obtenerTodasLasMatriculas(estado) {
+    let sql = `SELECT m.id_matricula, m.id_usuario, m.id_curso, m.fecha_matricula, m.estado,
+                      u.nombre AS nombre_usuario, u.email,
+                      c.nombre AS nombre_curso
+               FROM matriculas m
+               JOIN usuarios u ON u.id_usuario = m.id_usuario
+               JOIN cursos c ON c.id_curso = m.id_curso`;
+    const parametros = [];
+    if (estado) {
+        sql += ' WHERE m.estado = ?';
+        parametros.push(estado);
+    }
+    sql += ' ORDER BY m.fecha_matricula DESC';
+    return await pool.query(sql, parametros);
 }

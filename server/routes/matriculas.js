@@ -1,10 +1,13 @@
 // ===== Rutas de matrículas =====
 // Montadas en /api/matriculas (ver app.js)
 import express from 'express';
-import { misMatriculas, altaMatricula, cambiarEstadoMatricula } from '../controllers/matriculas.js';
-import { requiereLogin, requiereAlumno } from '../middlewares/auth.js';
+import { listarMatriculas, misMatriculas, altaMatricula, cambiarEstadoMatricula } from '../controllers/matriculas.js';
+import { requiereLogin, requiereAdmin, requiereAlumno } from '../middlewares/auth.js';
 
 const router = express.Router();
+
+// El admin consulta todas las matrículas (opcional: ?estado=activa|cancelada)
+router.get('/', requiereAdmin, listarMatriculas);
 
 // El alumno consulta sus matrículas
 router.get('/mias', requiereLogin, misMatriculas);

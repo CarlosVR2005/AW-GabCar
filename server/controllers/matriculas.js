@@ -6,7 +6,8 @@ import {
     cancelarMatricula,
     obtenerMatriculaPorId,
     crearMatricula,
-    reactivarMatricula
+    reactivarMatricula,
+    obtenerTodasLasMatriculas
 } from '../models/matriculas.js';
 
 function errorInterno(res, err, accion) {
@@ -39,6 +40,24 @@ export async function misMatriculas(req, res) {
         res.json(matriculas);
     } catch (err) {
         errorInterno(res, err, 'obtener las matrículas');
+    }
+}
+
+// GET /api/matriculas  — solo admin: todas las matrículas. Filtro opcional: ?estado=activa o ?estado=cancelada
+export async function listarMatriculas(req, res) {
+    const { estado } = req.query;
+    if (estado !== undefined && estado !== 'activa' && estado !== 'cancelada') {
+        return res.status(400).json({
+            error: 'Revisa los datos.',
+            errores: { estado: "El estado debe ser 'activa' o 'cancelada'." }
+        });
+    }
+
+    try {
+        const matriculas = await obtenerTodasLasMatriculas(estado);
+        res.json(matriculas);
+    } catch (err) {
+        errorInterno(res, err, 'obtener todas las matrículas');
     }
 }
 

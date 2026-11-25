@@ -54,6 +54,49 @@
         </nav>
         <h1>Admin · Matrículas</h1>
         <p class="lead">Consulta y gestión de las matrículas de los alumnos.</p>
+
+        <!-- Mensaje de resultado de una acción (cancelar / reactivar) -->
+        <div id="aviso" class="d-none" role="alert"></div>
+
+        <!-- Estado: cargando -->
+        <p id="estado-cargando" class="text-muted">Cargando matrículas…</p>
+
+        <!-- Estado: error -->
+        <div id="estado-error" class="alert alert-danger d-none" role="alert"></div>
+
+        <!-- Estado: éxito -->
+        <div id="contenido-matriculas" class="d-none">
+            <div class="row g-2 align-items-end mb-3">
+                <div class="col-12 col-sm-6 col-md-4">
+                    <label for="filtro-estado" class="form-label">Mostrar</label>
+                    <select id="filtro-estado" class="form-select">
+                        <option value="">Todas las matrículas</option>
+                        <option value="activa">Solo activas</option>
+                        <option value="cancelada">Solo canceladas</option>
+                    </select>
+                </div>
+                <div class="col-12 col-sm-6 col-md-8">
+                    <p id="contador" class="text-muted mb-0" aria-live="polite"></p>
+                </div>
+            </div>
+
+            <p id="sin-matriculas" class="alert alert-info d-none">No hay matrículas con ese filtro.</p>
+            <div class="table-responsive" id="tabla-matriculas">
+                <table class="table table-hover align-middle" aria-label="Listado de matrículas">
+                    <thead class="table-dark">
+                        <tr>
+                            <th scope="col">#</th>
+                            <th scope="col">Alumno</th>
+                            <th scope="col">Curso</th>
+                            <th scope="col">Fecha de matrícula</th>
+                            <th scope="col">Estado</th>
+                            <th scope="col">Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody id="filas-matriculas"></tbody>
+                </table>
+            </div>
+        </div>
     </main>
 
     <footer id="pie">
@@ -64,5 +107,6 @@
     <script src="../js/utils.js"></script>
     <script src="../js/sesion.js"></script>
     <script src="../js/navbar.js"></script>
+    <script src="../js/admin-matriculas.js"></script>
 </body>
 </html>
