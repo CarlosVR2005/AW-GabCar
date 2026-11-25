@@ -3,10 +3,11 @@
 // Solo consulta: el CRUD de aulas es voluntario y no se implementa.
 import express from 'express';
 import { listarAulas, verAula } from '../controllers/aulas.js';
+import { requiereLogin } from '../middlewares/auth.js';
 
 const router = express.Router();
 
-router.get('/', listarAulas);
-router.get('/:id', verAula);
+router.get('/', requiereLogin, listarAulas);
+router.get('/:id', requiereLogin, verAula);
 
 export default router;

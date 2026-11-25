@@ -124,8 +124,10 @@ tablaActivas.addEventListener('click', async (event) => {
     btn.textContent = 'Cancelando…';
 
     try {
-        const respuesta = await fetch(`/api/matriculas/${id}/cancelar`, {
-            method: 'PATCH'
+        const respuesta = await fetch(`/api/matriculas/${id}`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ estado: 'cancelada' })
         });
 
         if (!respuesta.ok) {

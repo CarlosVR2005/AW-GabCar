@@ -1,15 +1,19 @@
 // ===== Rutas de matrículas =====
 // Montadas en /api/matriculas (ver app.js)
-// NOTA: POST / (alta y reactivación) lo implementa Carlos con transacción y FOR UPDATE.
 import express from 'express';
-import { misMatriculas, cancelarMatriculaHandler } from '../controllers/matriculas.js';
+import { misMatriculas, altaMatricula, cambiarEstadoMatricula } from '../controllers/matriculas.js';
+import { requiereLogin, requiereAlumno } from '../middlewares/auth.js';
 
 const router = express.Router();
 
 // El alumno consulta sus matrículas
-router.get('/mias', misMatriculas);
+router.get('/mias', requiereLogin, misMatriculas);
 
-// El alumno cancela una propia; el admin puede cancelar cualquiera
-router.patch('/:id/cancelar', cancelarMatriculaHandler);
+// El alumno se matricula en un curso (body: { id_curso })
+router.post('/', requiereAlumno, altaMatricula);
+
+// Cambia el estado de una matrícula (body: { estado: 'cancelada' | 'activa' }).
+// Un alumno solo la suya; el admin cualquiera (la comprobación está en el controlador).
+router.patch('/:id', requiereLogin, cambiarEstadoMatricula);
 
 export default router;

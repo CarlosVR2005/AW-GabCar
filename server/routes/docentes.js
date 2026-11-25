@@ -3,10 +3,11 @@
 // Solo consulta: el CRUD de docentes es voluntario y no se implementa.
 import express from 'express';
 import { listarDocentes, verDocente } from '../controllers/docentes.js';
+import { requiereLogin } from '../middlewares/auth.js';
 
 const router = express.Router();
 
-router.get('/', listarDocentes);
-router.get('/:id', verDocente);
+router.get('/', requiereLogin, listarDocentes);
+router.get('/:id', requiereLogin, verDocente);
 
 export default router;
