@@ -9,7 +9,7 @@
     "dev": "node --watch --env-file=.env app.js",
     "prueba-db": "node --env-file=.env prueba-db.js"
   },
-  "author": "Carlos Vizcaino Rigol, Gabriel Fuertes Gonzalez",
+  "author": "Carlos Vizcaino Rigol, Gabriel Fuertes González",
   "license": "ISC",
   "dependencies": {
     "express": "^4.22.3",
