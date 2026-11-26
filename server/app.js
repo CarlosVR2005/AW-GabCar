@@ -23,6 +23,9 @@ app.use(session({
     secret: process.env.SESSION_SECRET,
     resave: false,
     saveUninitialized: false,
+    // Nombre propio de la cookie (por defecto es "connect.sid", que delata que usamos Express).
+    // Si se cambia, hay que cambiarlo también en el logout (controllers/auth.js)
+    name: 'aw.sid',
     cookie: {
         httpOnly: true,         // la cookie no es accesible desde JavaScript del cliente
         sameSite: 'lax',        // protección básica CSRF

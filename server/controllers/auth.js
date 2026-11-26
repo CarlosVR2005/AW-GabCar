@@ -116,7 +116,7 @@ export async function cerrarSesion(req, res) {
             console.error('Error al destruir la sesión:', err.message);
             return res.status(500).json({ error: 'No se pudo cerrar la sesión.' });
         }
-        res.clearCookie('connect.sid');
+        res.clearCookie('aw.sid');      // mismo nombre que en la configuración de app.js
         res.json({ mensaje: 'Sesión cerrada correctamente.' });
     });
 }
