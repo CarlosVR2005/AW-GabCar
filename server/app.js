@@ -52,6 +52,24 @@ app.use('/api', (req, res) => {
     res.status(404).json({ error: 'Ruta no encontrada.' });
 });
 
+// Manejador de errores: recoge los errores que no llegan a los controladores, por ejemplo
+// un body con JSON mal formado (400) o demasiado grande (413), que lanza express.json().
+// Sin él, Express respondería con su página de error, que incluye la traza y rutas internas.
+// Express lo reconoce como manejador de errores porque tiene 4 parámetros (err, req, res, next).
+app.use((err, req, res, next) => {
+    console.error('Error no controlado:', err.message);   // el detalle solo en la terminal
+    if (res.headersSent) {
+        return next(err);
+    }
+    if (err.status === 413) {
+        return res.status(413).json({ error: 'Los datos enviados son demasiado grandes.' });
+    }
+    if (err.status >= 400 && err.status < 500) {
+        return res.status(400).json({ error: 'Los datos enviados no tienen un formato válido.' });
+    }
+    res.status(500).json({ error: 'Se ha producido un error en el servidor. Inténtalo más tarde.' });
+});
+
 app.listen(PUERTO, () => {
     console.log(`Servidor escuchando en http://localhost:${PUERTO}`);
 });
