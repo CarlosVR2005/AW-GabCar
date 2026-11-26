@@ -13,6 +13,11 @@ async function pedirLista(url) {
     return await respuesta.json();
 }
 
+// "1 cancelada" / "3 canceladas": el singular solo se usa cuando el número es 1
+function conPlural(numero, singular, plural) {
+    return `${numero} ${numero === 1 ? singular : plural}`;
+}
+
 function escribir(id, texto) {
     document.getElementById(id).textContent = texto;
 }
@@ -28,15 +33,15 @@ async function cargarResumen() {
 
         const activas = matriculas.filter(m => m.estado === 'activa').length;
         escribir('total-matriculas', activas);
-        escribir('detalle-matriculas', `${matriculas.length - activas} canceladas`);
+        escribir('detalle-matriculas', conPlural(matriculas.length - activas, 'cancelada', 'canceladas'));
 
         const alumnos = usuarios.filter(u => u.rol === 'alumno').length;
         escribir('total-usuarios', usuarios.length);
-        escribir('detalle-usuarios', `${alumnos} alumnos`);
+        escribir('detalle-usuarios', conPlural(alumnos, 'alumno', 'alumnos'));
 
         const cursosActivos = cursos.filter(c => c.estado === 'activo').length;
         escribir('total-cursos', cursosActivos);
-        escribir('detalle-cursos', `${cursos.length - cursosActivos} inactivos`);
+        escribir('detalle-cursos', conPlural(cursos.length - cursosActivos, 'inactivo', 'inactivos'));
     } catch (err) {
         estadoError.textContent = err.message;
         estadoError.classList.remove('d-none');

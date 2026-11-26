@@ -2,6 +2,7 @@
 // Solo un alumno autenticado puede ver esta página (data-acceso="alumno").
 // El id del usuario viene de la sesión del servidor; nunca se envía desde el cliente.
 
+const avisoEl             = document.getElementById('aviso');
 const estadoCargando      = document.getElementById('estado-cargando');
 const estadoError         = document.getElementById('estado-error');
 const contenidoMatriculas = document.getElementById('contenido-matriculas');
@@ -24,6 +25,13 @@ function formatoFecha(fecha) {
     const soloFecha = partes[0].length === 4 ? `${partes[0]}-${partes[1]}-${partes[2].slice(0, 2)}` : fecha;
     const p = soloFecha.split('-');
     return `${p[2]}/${p[1]}/${p[0]}`;
+}
+
+// Mensaje con el resultado de cancelar o volver a matricularse, encima de las tablas.
+// tipo: 'success' (verde) o 'danger' (rojo). mostrarMensaje (utils.js) usa textContent.
+function mostrarAviso(tipo, texto) {
+    mostrarMensaje(avisoEl, tipo, texto);
+    avisoEl.classList.remove('d-none');
 }
 
 function mostrarError(mensaje) {
@@ -134,6 +142,7 @@ tablaActivas.addEventListener('click', async (event) => {
         return;
     }
 
+    avisoEl.classList.add('d-none');   // se quita el mensaje de la operación anterior
     btn.disabled = true;
     btn.textContent = 'Cancelando…';
 
@@ -146,16 +155,17 @@ tablaActivas.addEventListener('click', async (event) => {
 
         if (!respuesta.ok) {
             const datos = await respuesta.json();
-            alert(datos.error ?? 'No se ha podido cancelar la matrícula.');
+            mostrarAviso('danger', datos.error ?? 'No se ha podido cancelar la matrícula.');
             btn.disabled = false;
             btn.textContent = 'Cancelar matrícula';
             return;
         }
 
-        // Recargar la lista para reflejar el cambio
+        // Recargar la lista para reflejar el cambio e informar del resultado
         cargarMatriculas();
+        mostrarAviso('success', `Has cancelado tu matrícula en "${nombre}".`);
     } catch (err) {
-        alert('Error de red. Inténtalo de nuevo.');
+        mostrarAviso('danger', 'Error de red. Inténtalo de nuevo.');
         btn.disabled = false;
         btn.textContent = 'Cancelar matrícula';
     }
@@ -176,6 +186,7 @@ tablaCanceladas.addEventListener('click', async (event) => {
         return;
     }
 
+    avisoEl.classList.add('d-none');   // se quita el mensaje de la operación anterior
     btn.disabled = true;
     btn.textContent = 'Matriculando…';
 
@@ -188,15 +199,16 @@ tablaCanceladas.addEventListener('click', async (event) => {
 
         if (!respuesta.ok) {
             const datos = await respuesta.json();
-            alert(datos.error ?? 'No se ha podido reactivar la matrícula.');
+            mostrarAviso('danger', datos.error ?? 'No se ha podido reactivar la matrícula.');
             btn.disabled = false;
             btn.textContent = 'Volver a matricularme';
             return;
         }
 
         cargarMatriculas();
+        mostrarAviso('success', `Te has vuelto a matricular en "${nombre}".`);
     } catch (err) {
-        alert('Error de red. Inténtalo de nuevo.');
+        mostrarAviso('danger', 'Error de red. Inténtalo de nuevo.');
         btn.disabled = false;
         btn.textContent = 'Volver a matricularme';
     }
