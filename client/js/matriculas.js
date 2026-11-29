@@ -15,31 +15,6 @@ const sinCanceladas    = document.getElementById('sin-canceladas');
 const tablaCanceladas  = document.getElementById('tabla-canceladas');
 const filasCancel      = document.getElementById('filas-canceladas');
 
-// Convierte 'AAAA-MM-DD' al formato 'DD/MM/AAAA' para mostrarlo
-function formatoFecha(fecha) {
-    if (!fecha) {
-        return '';
-    }
-    const partes = fecha.split('-');
-    // La fecha puede llegar como 'AAAA-MM-DD HH:MM:SS' (DATETIME); tomamos solo la parte de fecha
-    const soloFecha = partes[0].length === 4 ? `${partes[0]}-${partes[1]}-${partes[2].slice(0, 2)}` : fecha;
-    const p = soloFecha.split('-');
-    return `${p[2]}/${p[1]}/${p[0]}`;
-}
-
-// Mensaje con el resultado de cancelar o volver a matricularse, encima de las tablas.
-// tipo: 'success' (verde) o 'danger' (rojo). mostrarMensaje (utils.js) usa textContent.
-function mostrarAviso(tipo, texto) {
-    mostrarMensaje(avisoEl, tipo, texto);
-    avisoEl.classList.remove('d-none');
-}
-
-function mostrarError(mensaje) {
-    estadoCargando.classList.add('d-none');
-    estadoError.textContent = mensaje;
-    estadoError.classList.remove('d-none');
-}
-
 // Crea una fila <tr> para una matrícula activa (con botón de cancelar)
 function crearFilaActiva(matricula) {
     const tr = document.createElement('tr');
@@ -51,7 +26,7 @@ function crearFilaActiva(matricula) {
     tdCurso.append(enlace);
 
     const tdFecha = document.createElement('td');
-    tdFecha.textContent = formatoFecha(matricula.fecha_matricula);
+    tdFecha.textContent = formatearFecha(matricula.fecha_matricula);
 
     const tdAccion = document.createElement('td');
     const btnCancelar = document.createElement('button');
@@ -78,7 +53,7 @@ function crearFilaCancelada(matricula) {
 
     const tdFecha = document.createElement('td');
     tdFecha.className = 'text-muted';
-    tdFecha.textContent = formatoFecha(matricula.fecha_matricula);
+    tdFecha.textContent = formatearFecha(matricula.fecha_matricula);
 
     const tdAccion = document.createElement('td');
     const btnReactivar = document.createElement('button');
@@ -155,7 +130,7 @@ tablaActivas.addEventListener('click', async (event) => {
 
         if (!respuesta.ok) {
             const datos = await respuesta.json();
-            mostrarAviso('danger', datos.error ?? 'No se ha podido cancelar la matrícula.');
+            mostrarMensaje(avisoEl, 'danger', datos.error ?? 'No se ha podido cancelar la matrícula.');
             btn.disabled = false;
             btn.textContent = 'Cancelar matrícula';
             return;
@@ -163,9 +138,9 @@ tablaActivas.addEventListener('click', async (event) => {
 
         // Recargar la lista para reflejar el cambio e informar del resultado
         cargarMatriculas();
-        mostrarAviso('success', `Has cancelado tu matrícula en "${nombre}".`);
+        mostrarMensaje(avisoEl, 'success', `Has cancelado tu matrícula en "${nombre}".`);
     } catch (err) {
-        mostrarAviso('danger', 'Error de red. Inténtalo de nuevo.');
+        mostrarMensaje(avisoEl, 'danger', 'Error de red. Inténtalo de nuevo.');
         btn.disabled = false;
         btn.textContent = 'Cancelar matrícula';
     }
@@ -199,16 +174,16 @@ tablaCanceladas.addEventListener('click', async (event) => {
 
         if (!respuesta.ok) {
             const datos = await respuesta.json();
-            mostrarAviso('danger', datos.error ?? 'No se ha podido reactivar la matrícula.');
+            mostrarMensaje(avisoEl, 'danger', datos.error ?? 'No se ha podido reactivar la matrícula.');
             btn.disabled = false;
             btn.textContent = 'Volver a matricularme';
             return;
         }
 
         cargarMatriculas();
-        mostrarAviso('success', `Te has vuelto a matricular en "${nombre}".`);
+        mostrarMensaje(avisoEl, 'success', `Te has vuelto a matricular en "${nombre}".`);
     } catch (err) {
-        mostrarAviso('danger', 'Error de red. Inténtalo de nuevo.');
+        mostrarMensaje(avisoEl, 'danger', 'Error de red. Inténtalo de nuevo.');
         btn.disabled = false;
         btn.textContent = 'Volver a matricularme';
     }
@@ -224,19 +199,19 @@ async function cargarMatriculas() {
         const respuesta = await fetch('/api/matriculas/mias');
 
         if (respuesta.status === 401) {
-            mostrarError('Debes iniciar sesión para ver tus matrículas.');
+            mostrarErrorPagina('Debes iniciar sesión para ver tus matrículas.');
             return;
         }
         if (!respuesta.ok) {
             const datos = await respuesta.json();
-            mostrarError(datos.error ?? 'No se han podido cargar las matrículas.');
+            mostrarErrorPagina(datos.error ?? 'No se han podido cargar las matrículas.');
             return;
         }
 
         const matriculas = await respuesta.json();
         pintarMatriculas(matriculas);
     } catch (err) {
-        mostrarError('Error de red. Comprueba tu conexión e inténtalo de nuevo.');
+        mostrarErrorPagina('Error de red. Comprueba tu conexión e inténtalo de nuevo.');
     }
 }
 

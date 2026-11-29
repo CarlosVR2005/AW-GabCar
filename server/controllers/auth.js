@@ -18,8 +18,10 @@ function esEmailValido(email) {
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
 
+// En la terminal solo el código del error: el mensaje de MariaDB incluye la consulta con sus
+// parámetros, y entre ellos puede ir la contraseña
 function errorInterno(res, err, accion) {
-    console.error(`Error al ${accion}:`, err.message);
+    console.error(`Error al ${accion}:`, err.code ?? err.name);
     res.status(500).json({ error: 'Se ha producido un error en el servidor. Inténtalo más tarde.' });
 }
 
@@ -40,6 +42,8 @@ export async function registrarUsuario(req, res) {
 
         if (!esEmailValido(email)) {
             errores.email = 'Introduce un correo válido (por ejemplo, nombre@dominio.es).';
+        } else if (email.length > 150) {
+            errores.email = 'El correo no puede tener más de 150 caracteres.';
         } else if (await obtenerUsuarioPorEmail(email)) {
             // El email ya existe: 409 Conflict (se devuelve como error de campo para mostrarlo junto al input)
             return res.status(409).json({
@@ -48,8 +52,8 @@ export async function registrarUsuario(req, res) {
             });
         }
 
-        if (password.length < 8) {
-            errores.password = 'La contraseña debe tener al menos 8 caracteres.';
+        if (password.length < 8 || password.length > 255) {
+            errores.password = 'La contraseña debe tener entre 8 y 255 caracteres.';
         }
 
         if (password2 === '') {

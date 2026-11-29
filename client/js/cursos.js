@@ -42,20 +42,9 @@ function rellenarImagenes() {
 rellenarImagenes();
 
 // ===== Avisos de la página =====
-// Mensaje de éxito o error de una acción (por ejemplo, borrar un curso) encima de la lista
-function mostrarAviso(tipo, texto) {
-    mostrarMensaje(aviso, tipo, texto);
-    aviso.classList.remove('d-none');
-}
-
+// Se muestran con mostrarMensaje (utils.js): "aviso" va encima de la lista y "avisoModal" dentro del modal
 function ocultarAviso() {
     aviso.classList.add('d-none');
-}
-
-// Mensaje de error dentro del modal (sesión caducada, sin permiso, fallo del servidor...)
-function mostrarAvisoModal(texto) {
-    mostrarMensaje(avisoModal, 'danger', texto);
-    avisoModal.classList.remove('d-none');
 }
 
 function ocultarAvisoModal() {
@@ -98,17 +87,20 @@ async function cargarDocentesYAulas() {
             fetch('/api/aulas')
         ]);
         if (!respuestaDocentes.ok || !respuestaAulas.ok) {
-            mostrarAviso('danger', 'No se han podido cargar los docentes y las aulas del formulario.');
+            mostrarMensaje(aviso, 'danger', 'No se han podido cargar los docentes y las aulas del formulario.');
             return;
         }
-        docentes = await respuestaDocentes.json();
-        aulas = await respuestaAulas.json();
+        // En el formulario solo se ofrecen docentes y aulas activos (el servidor también lo comprueba)
+        const todosDocentes = await respuestaDocentes.json();
+        const todasAulas = await respuestaAulas.json();
+        docentes = todosDocentes.filter(docente => docente.activo);
+        aulas = todasAulas.filter(aula => aula.estado === 'activa');
         rellenarSelect(formCurso.elements.id_docente, docentes, 'Elige un docente…',
             docente => docente.nombre, 'id_docente');
         rellenarSelect(formCurso.elements.id_aula, aulas, 'Elige un aula…',
             aula => `${aula.nombre} (${aula.edificio}, capacidad ${aula.capacidad})`, 'id_aula');
     } catch (err) {
-        mostrarAviso('danger', 'No se ha podido conectar con el servidor.');
+        mostrarMensaje(aviso, 'danger', 'No se ha podido conectar con el servidor.');
     }
 }
 
@@ -426,7 +418,7 @@ formCurso.addEventListener('submit', async (event) => {
             if (resultado.errores) {
                 mostrarErroresFormulario(formCurso, resultado.errores);
             } else {
-                mostrarAvisoModal(resultado.error);
+                mostrarMensaje(avisoModal, 'danger', resultado.error);
             }
             return;
         }
@@ -434,7 +426,7 @@ formCurso.addEventListener('submit', async (event) => {
         // El servidor devuelve el curso ya guardado (con docente, aula y plazas_ocupadas)
         if (metodo === 'POST') {
             cursos.push(resultado);
-            mostrarAviso('success', `Curso "${resultado.nombre}" creado.`);
+            mostrarMensaje(aviso, 'success', `Curso "${resultado.nombre}" creado.`);
         } else {
             cursos = cursos.map(c => {
                 if (c.id_curso === editandoId) {
@@ -442,22 +434,18 @@ formCurso.addEventListener('submit', async (event) => {
                 }
                 return c;
             });
-            mostrarAviso('success', `Curso "${resultado.nombre}" actualizado.`);
+            mostrarMensaje(aviso, 'success', `Curso "${resultado.nombre}" actualizado.`);
         }
         renderCursos();
         modal.hide();
     } catch (err) {
-        mostrarAvisoModal('No se ha podido conectar con el servidor.');
+        mostrarMensaje(avisoModal, 'danger', 'No se ha podido conectar con el servidor.');
     } finally {
         btnGuardar.disabled = false;
     }
 });
 
-// Al escribir en un campo, se le quita el aviso rojo (el evento input sube hasta el formulario)
-formCurso.addEventListener('input', (event) => {
-    event.target.classList.remove('is-invalid');
-    event.target.removeAttribute('aria-invalid');
-});
+quitarErrorAlEscribir(formCurso);
 
 // Al cerrar el modal (Enviar, Cancelar o la X), se deja limpio para la próxima vez
 modalEl.addEventListener('hidden.bs.modal', () => {
@@ -508,14 +496,14 @@ async function borrarCurso(id) {
         const respuesta = await fetch(`/api/cursos/${id}`, { method: 'DELETE' });
         const resultado = await respuesta.json();
         if (!respuesta.ok) {
-            mostrarAviso('danger', resultado.error);
+            mostrarMensaje(aviso, 'danger', resultado.error);
             return;
         }
         cursos = cursos.filter(c => c.id_curso !== id);
         renderCursos();
-        mostrarAviso('success', resultado.mensaje);
+        mostrarMensaje(aviso, 'success', resultado.mensaje);
     } catch (err) {
-        mostrarAviso('danger', 'No se ha podido conectar con el servidor.');
+        mostrarMensaje(aviso, 'danger', 'No se ha podido conectar con el servidor.');
     }
 }
 

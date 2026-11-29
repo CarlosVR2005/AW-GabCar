@@ -30,16 +30,40 @@ function mostrarErroresFormulario(form, errores) {
 
 // ===== Utilidades añadidas con el modelo de datos ampliado =====
 
-// Muestra un mensaje de éxito ('success') o de error ('danger') en un <div role="alert">
+// Muestra un mensaje de éxito ('success') o de error ('danger') en un <div role="alert">.
+// Al sustituir todas las clases se quita también d-none, así que un aviso oculto pasa a verse.
 function mostrarMensaje(contenedor, tipo, texto) {
     contenedor.className = `alert alert-${tipo}`;
     contenedor.textContent = texto;
 }
 
-// '2027-01-11' -> '11/01/2027' (se trocea el texto: así no hay problemas de zona horaria)
+// '2027-01-11' o '2027-01-11 10:00:00' -> '11/01/2027' (se trocea el texto: así no hay problemas de zona horaria)
 function formatearFecha(fechaISO) {
-    const [anio, mes, dia] = fechaISO.split('-');
+    if (!fechaISO) {
+        return '';
+    }
+    const [anio, mes, dia] = fechaISO.slice(0, 10).split('-');   // los 10 primeros caracteres son la fecha
     return `${dia}/${mes}/${anio}`;
+}
+
+// Páginas con indicador "Cargando…": lo oculta y muestra el error en su lugar.
+// contenido es opcional: otra zona de la página que también hay que esconder.
+function mostrarErrorPagina(mensaje, contenido) {
+    document.getElementById('estado-cargando').classList.add('d-none');
+    if (contenido) {
+        contenido.classList.add('d-none');
+    }
+    const estadoError = document.getElementById('estado-error');
+    estadoError.textContent = mensaje;
+    estadoError.classList.remove('d-none');
+}
+
+// Al escribir en un campo, se le quita el aviso rojo (el evento input sube hasta el formulario)
+function quitarErrorAlEscribir(form) {
+    form.addEventListener('input', (event) => {
+        event.target.classList.remove('is-invalid');
+        event.target.removeAttribute('aria-invalid');
+    });
 }
 
 // Rellena un <select> con una lista: una opción vacía de aviso y una por elemento.

@@ -10,6 +10,12 @@ export async function obtenerUsuarioPorEmail(email) {
     return filas[0];
 }
 
+// ¿La cuenta sigue existiendo y activa? Se usa para revalidar la sesión en cada petición
+export async function estaUsuarioActivo(id_usuario) {
+    const filas = await pool.query('SELECT activo FROM usuarios WHERE id_usuario = ?', [id_usuario]);
+    return filas.length > 0 && Boolean(filas[0].activo);
+}
+
 // Crea un usuario nuevo y devuelve su id
 export async function crearUsuario(datos) {
     const resultado = await pool.query(

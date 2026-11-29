@@ -72,13 +72,14 @@ export async function existeOtroCursoConNombre(nombre, idExcluido) {
     return filas[0].total > 0;
 }
 
-export async function existeDocente(id) {
-    const filas = await pool.query('SELECT COUNT(*) AS total FROM docentes WHERE id_docente = ?', [id]);
-    return filas[0].total > 0;
+// Devuelve el docente (para comprobar que está activo) o undefined si no existe
+export async function obtenerDocente(id) {
+    const filas = await pool.query('SELECT id_docente, activo FROM docentes WHERE id_docente = ?', [id]);
+    return filas[0];
 }
 
-// Devuelve el aula (para comprobar su capacidad) o undefined si no existe
+// Devuelve el aula (para comprobar su estado y su capacidad) o undefined si no existe
 export async function obtenerAula(id) {
-    const filas = await pool.query('SELECT id_aula, nombre, capacidad FROM aulas WHERE id_aula = ?', [id]);
+    const filas = await pool.query('SELECT id_aula, nombre, capacidad, estado FROM aulas WHERE id_aula = ?', [id]);
     return filas[0];
 }

@@ -9,6 +9,7 @@ import rutasAulas     from './routes/aulas.js';
 import rutasAuth      from './routes/auth.js';
 import rutasMatriculas from './routes/matriculas.js';
 import rutasUsuarios  from './routes/usuarios.js';
+import { revalidarSesion } from './middlewares/auth.js';
 
 const app = express();
 const PUERTO = 3000;
@@ -38,6 +39,9 @@ app.use(session({
 const carpetaCliente = fileURLToPath(new URL('../client', import.meta.url));
 app.use(express.static(carpetaCliente));
 
+// Antes de cualquier ruta de la API: si la cuenta de la sesión ya no está activa, se olvida el usuario
+app.use('/api', revalidarSesion);
+
 // Rutas de la API
 // IMPORTANTE: el orden importa. Las rutas más específicas van antes del 404 de /api.
 app.use('/api/auth',       rutasAuth);
@@ -57,7 +61,7 @@ app.use('/api', (req, res) => {
 // Sin él, Express respondería con su página de error, que incluye la traza y rutas internas.
 // Express lo reconoce como manejador de errores porque tiene 4 parámetros (err, req, res, next).
 app.use((err, req, res, next) => {
-    console.error('Error no controlado:', err.message);   // el detalle solo en la terminal
+    console.error('Error no controlado:', err.type ?? err.name);   // sin err.message: puede incluir trozos del body
     if (res.headersSent) {
         return next(err);
     }

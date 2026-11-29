@@ -12,27 +12,6 @@ const sinMatriculas       = document.getElementById('sin-matriculas');
 const tablaMatriculas     = document.getElementById('tabla-matriculas');
 const filasMatriculas     = document.getElementById('filas-matriculas');
 
-// La fecha llega como 'AAAA-MM-DD HH:MM:SS'; se muestra como 'DD/MM/AAAA'
-function formatoFecha(fecha) {
-    if (!fecha) {
-        return '';
-    }
-    const [anio, mes, dia] = String(fecha).slice(0, 10).split('-');
-    return `${dia}/${mes}/${anio}`;
-}
-
-function mostrarError(mensaje) {
-    estadoCargando.classList.add('d-none');
-    contenidoMatriculas.classList.add('d-none');
-    estadoError.textContent = mensaje;
-    estadoError.classList.remove('d-none');
-}
-
-function mostrarAviso(tipo, texto) {
-    mostrarMensaje(avisoEl, tipo, texto);
-    avisoEl.classList.remove('d-none');
-}
-
 function crearFila(matricula) {
     const tr = document.createElement('tr');
 
@@ -50,7 +29,7 @@ function crearFila(matricula) {
     tdCurso.textContent = matricula.nombre_curso;
 
     const tdFecha = document.createElement('td');
-    tdFecha.textContent = formatoFecha(matricula.fecha_matricula);
+    tdFecha.textContent = formatearFecha(matricula.fecha_matricula);
 
     const activa = matricula.estado === 'activa';
 
@@ -107,22 +86,22 @@ async function cargarMatriculas() {
         const respuesta = await fetch(url);
 
         if (respuesta.status === 401) {
-            mostrarError('Debes iniciar sesión para acceder a esta página.');
+            mostrarErrorPagina('Debes iniciar sesión para acceder a esta página.', contenidoMatriculas);
             return;
         }
         if (respuesta.status === 403) {
-            mostrarError('No tienes permiso para ver esta página.');
+            mostrarErrorPagina('No tienes permiso para ver esta página.', contenidoMatriculas);
             return;
         }
         if (!respuesta.ok) {
             const datos = await respuesta.json();
-            mostrarError(datos.error ?? 'No se han podido cargar las matrículas.');
+            mostrarErrorPagina(datos.error ?? 'No se han podido cargar las matrículas.', contenidoMatriculas);
             return;
         }
 
         pintarMatriculas(await respuesta.json());
     } catch (err) {
-        mostrarError('Error de red. Comprueba tu conexión e inténtalo de nuevo.');
+        mostrarErrorPagina('Error de red. Comprueba tu conexión e inténtalo de nuevo.', contenidoMatriculas);
     }
 }
 
@@ -151,15 +130,15 @@ tablaMatriculas.addEventListener('click', async (evento) => {
         const datos = await respuesta.json();
 
         if (!respuesta.ok) {
-            mostrarAviso('danger', datos.error ?? 'No se ha podido cambiar la matrícula.');
+            mostrarMensaje(avisoEl, 'danger', datos.error ?? 'No se ha podido cambiar la matrícula.');
             boton.disabled = false;
             return;
         }
 
-        mostrarAviso('success', datos.mensaje);
+        mostrarMensaje(avisoEl, 'success', datos.mensaje);
         cargarMatriculas();
     } catch (err) {
-        mostrarAviso('danger', 'Error de red. Inténtalo de nuevo.');
+        mostrarMensaje(avisoEl, 'danger', 'Error de red. Inténtalo de nuevo.');
         boton.disabled = false;
     }
 });

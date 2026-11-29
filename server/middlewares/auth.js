@@ -5,6 +5,23 @@
 // respondemos con un código y un JSON en lugar de redirigir a /login.
 // El usuario se guarda en la sesión al hacer login: req.session.usuario = { id_usuario, nombre, rol }
 
+import { estaUsuarioActivo } from '../models/usuarios.js';
+
+// Se ejecuta en todas las peticiones a /api (ver app.js), antes que los demás middlewares.
+// La sesión es una "foto" del momento del login: si después se desactiva la cuenta en la BD,
+// aquí se quita el usuario de la sesión y la petición sigue como la de alguien sin sesión.
+export async function revalidarSesion(req, res, next) {
+    try {
+        if (req.session.usuario && !(await estaUsuarioActivo(req.session.usuario.id_usuario))) {
+            delete req.session.usuario;
+        }
+        next();
+    } catch (err) {
+        console.error('Error al comprobar la sesión:', err.message);
+        res.status(500).json({ error: 'Se ha producido un error en el servidor. Inténtalo más tarde.' });
+    }
+}
+
 // Exige haber iniciado sesión (cualquier rol)
 export function requiereLogin(req, res, next) {
     if (req.session.usuario) {

@@ -3,7 +3,7 @@
 // (desde la consola o con Thunder Client), así que la que de verdad protege los datos es esta.
 import {
     obtenerCursos, obtenerCursoPorId, crearCurso, actualizarCurso, borrarCurso,
-    contarMatriculasCurso, existeOtroCursoConNombre, existeDocente, obtenerAula
+    contarMatriculasCurso, existeOtroCursoConNombre, obtenerDocente, obtenerAula
 } from '../models/cursos.js';
 
 const ESTADOS_CURSO = ['activo', 'inactivo'];
@@ -60,14 +60,19 @@ async function validarCurso(body, idCurso) {
         errores.nombre = 'Ya existe un curso con ese nombre.';
     }
 
-    if (curso.descripcion.length < 10) {
-        errores.descripcion = 'La descripción debe tener al menos 10 caracteres.';
+    if (curso.descripcion.length < 10 || curso.descripcion.length > 2000) {
+        errores.descripcion = 'La descripción debe tener entre 10 y 2000 caracteres.';
     }
 
     if (curso.id_docente === null) {
         errores.id_docente = 'Elige un docente.';
-    } else if (!(await existeDocente(curso.id_docente))) {
-        errores.id_docente = 'El docente elegido no existe.';
+    } else {
+        const docente = await obtenerDocente(curso.id_docente);
+        if (!docente) {
+            errores.id_docente = 'El docente elegido no existe.';
+        } else if (!docente.activo) {
+            errores.id_docente = 'El docente elegido está inactivo.';
+        }
     }
 
     let aula;
@@ -77,6 +82,8 @@ async function validarCurso(body, idCurso) {
         aula = await obtenerAula(curso.id_aula);
         if (!aula) {
             errores.id_aula = 'El aula elegida no existe.';
+        } else if (aula.estado !== 'activa') {
+            errores.id_aula = 'El aula elegida está inactiva.';
         }
     }
 
@@ -93,8 +100,17 @@ async function validarCurso(body, idCurso) {
         errores.horario = 'El horario debe tener entre 3 y 100 caracteres.';
     }
 
+    // Al editar, hay que saber cuántas plazas están ya ocupadas (en un alta, ninguna)
+    let plazasOcupadas = 0;
+    if (idCurso > 0) {
+        const actual = await obtenerCursoPorId(idCurso);
+        plazasOcupadas = actual.plazas_ocupadas;
+    }
+
     if (curso.plazas === null) {
         errores.plazas = 'Las plazas deben ser un número entero mayor que 0.';
+    } else if (curso.plazas < plazasOcupadas) {
+        errores.plazas = `Las plazas no pueden ser menos que las matrículas activas del curso (${plazasOcupadas}).`;
     } else if (aula && curso.plazas > aula.capacidad) {
         errores.plazas = `El aula "${aula.nombre}" solo tiene capacidad para ${aula.capacidad} personas.`;
     }

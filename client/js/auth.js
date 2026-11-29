@@ -5,29 +5,6 @@
 const formRegistro = document.getElementById('form-registro');
 const formLogin    = document.getElementById('form-login');
 
-// Muestra un aviso de éxito o de error en el contenedor indicado
-function mostrarAviso(contenedor, tipo, texto) {
-    contenedor.className = `alert alert-${tipo}`;
-    contenedor.textContent = texto;
-    contenedor.classList.remove('d-none');
-}
-
-// Quita el borde rojo de un campo cuando el usuario empieza a escribir en él
-function quitarErrorAlEscribir(form) {
-    form.addEventListener('input', (event) => {
-        event.target.classList.remove('is-invalid');
-        event.target.removeAttribute('aria-invalid');
-    });
-}
-
-// Muestra los errores de campo que devuelve la API ({ campo: 'mensaje' })
-// Reutiliza mostrarErroresFormulario de utils.js
-function pintarErroresApi(form, errores) {
-    if (errores && typeof errores === 'object') {
-        mostrarErroresFormulario(form, errores);
-    }
-}
-
 // ===== Validación en cliente para el registro (duplicada en el servidor; aquí es solo UX) =====
 
 function validarNombreCliente(nombre) {
@@ -121,18 +98,18 @@ if (formRegistro) {
             if (!respuesta.ok) {
                 // Si el servidor devuelve errores por campo (400 o 409), pintarlos
                 if (datos.errores) {
-                    pintarErroresApi(formRegistro, datos.errores);
+                    mostrarErroresFormulario(formRegistro, datos.errores);
                 }
-                mostrarAviso(mensajeRegistro, 'danger', datos.error ?? 'Ha ocurrido un error. Inténtalo de nuevo.');
+                mostrarMensaje(mensajeRegistro, 'danger', datos.error ?? 'Ha ocurrido un error. Inténtalo de nuevo.');
                 return;
             }
 
             // Éxito
             formRegistro.reset();
             mostrarErroresFormulario(formRegistro, {});
-            mostrarAviso(mensajeRegistro, 'success', datos.mensaje ?? 'Cuenta creada correctamente. Ya puedes iniciar sesión.');
+            mostrarMensaje(mensajeRegistro, 'success', datos.mensaje ?? 'Cuenta creada correctamente. Ya puedes iniciar sesión.');
         } catch (err) {
-            mostrarAviso(mensajeRegistro, 'danger', 'Error de red. Comprueba tu conexión e inténtalo de nuevo.');
+            mostrarMensaje(mensajeRegistro, 'danger', 'Error de red. Comprueba tu conexión e inténtalo de nuevo.');
         }
     });
 
@@ -173,7 +150,7 @@ if (formLogin) {
             const datos = await respuesta.json();
 
             if (!respuesta.ok) {
-                mostrarAviso(mensajeLogin, 'danger', datos.error ?? 'Credenciales incorrectas.');
+                mostrarMensaje(mensajeLogin, 'danger', datos.error ?? 'Credenciales incorrectas.');
                 return;
             }
 
@@ -184,7 +161,7 @@ if (formLogin) {
                 location.href = 'cursos.html';
             }
         } catch (err) {
-            mostrarAviso(mensajeLogin, 'danger', 'Error de red. Comprueba tu conexión e inténtalo de nuevo.');
+            mostrarMensaje(mensajeLogin, 'danger', 'Error de red. Comprueba tu conexión e inténtalo de nuevo.');
         }
     });
 

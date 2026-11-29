@@ -5,7 +5,6 @@ const params          = new URLSearchParams(location.search);
 const idCurso         = params.get('id');
 
 const estadoCargando  = document.getElementById('estado-cargando');
-const estadoError     = document.getElementById('estado-error');
 const detalle         = document.getElementById('detalle');
 const migasNombre     = document.getElementById('migas-nombre');
 
@@ -28,21 +27,6 @@ const resultadoMatricula = document.getElementById('resultado-matricula');
 // Qué hace el botón al pulsarlo: 'matricular' (POST) o 'reactivar' (PATCH). Lo decide prepararBoton.
 let accionBoton = null;
 let idMatriculaCancelada = null;
-
-// Convierte 'AAAA-MM-DD' al formato 'DD/MM/AAAA' para mostrarlo
-function formatoFecha(fecha) {
-    if (!fecha) {
-        return '';
-    }
-    const partes = fecha.split('-');
-    return `${partes[2]}/${partes[1]}/${partes[0]}`;
-}
-
-function mostrarError(mensaje) {
-    estadoCargando.classList.add('d-none');
-    estadoError.textContent = mensaje;
-    estadoError.classList.remove('d-none');
-}
 
 // Decide qué ofrece el botón según el rol y la situación del alumno en este curso
 async function prepararBoton(curso, plazasLibres) {
@@ -135,16 +119,13 @@ btnMatricular.addEventListener('click', async () => {
             // y se recarga el curso por si ha cambiado algo (por ejemplo, las plazas libres)
             await cargarDetalle();
             mostrarMensaje(resultadoMatricula, 'danger', resultado.error);
-            resultadoMatricula.classList.remove('d-none');
             return;
         }
 
         await cargarDetalle();   // se recarga para ver las plazas y el botón actualizados
         mostrarMensaje(resultadoMatricula, 'success', resultado.mensaje);
-        resultadoMatricula.classList.remove('d-none');
     } catch (err) {
         mostrarMensaje(resultadoMatricula, 'danger', 'No se ha podido conectar con el servidor.');
-        resultadoMatricula.classList.remove('d-none');
         btnMatricular.disabled = false;
     }
 });
@@ -153,7 +134,7 @@ async function cargarDetalle() {
     // Si no hay id en la URL, mostrar error directamente
     const id = Number(idCurso);
     if (!idCurso || !Number.isInteger(id) || id <= 0) {
-        mostrarError('No se ha indicado ningún curso. Vuelve al catálogo de cursos.');
+        mostrarErrorPagina('No se ha indicado ningún curso. Vuelve al catálogo de cursos.');
         return;
     }
 
@@ -161,12 +142,12 @@ async function cargarDetalle() {
         const respuesta = await fetch(`/api/cursos/${id}`);
 
         if (respuesta.status === 404) {
-            mostrarError('El curso no existe o ha sido eliminado.');
+            mostrarErrorPagina('El curso no existe o ha sido eliminado.');
             return;
         }
         if (!respuesta.ok) {
             const datos = await respuesta.json();
-            mostrarError(datos.error ?? 'No se ha podido cargar el curso.');
+            mostrarErrorPagina(datos.error ?? 'No se ha podido cargar el curso.');
             return;
         }
 
@@ -186,8 +167,8 @@ async function cargarDetalle() {
         elDescripcion.textContent = curso.descripcion;
         elDocente.textContent     = curso.docente;
         elAula.textContent        = curso.aula;
-        elInicio.textContent      = formatoFecha(curso.fecha_inicio);
-        elFin.textContent         = formatoFecha(curso.fecha_fin);
+        elInicio.textContent      = formatearFecha(curso.fecha_inicio);
+        elFin.textContent         = formatearFecha(curso.fecha_fin);
         elHorario.textContent     = curso.horario;
 
         // Plazas: libres y totales
@@ -214,7 +195,7 @@ async function cargarDetalle() {
         // Estado del botón de matrícula (depende del curso y de la matrícula del alumno, si la tiene)
         await prepararBoton(curso, plazasLibres);
     } catch (err) {
-        mostrarError('Error de red. Comprueba tu conexión e inténtalo de nuevo.');
+        mostrarErrorPagina('Error de red. Comprueba tu conexión e inténtalo de nuevo.');
     }
 }
 
