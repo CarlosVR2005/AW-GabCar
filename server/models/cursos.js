@@ -50,17 +50,13 @@ export async function actualizarCurso(id, curso) {
     );
 }
 
-export async function borrarCurso(id) {
-    await pool.query('DELETE FROM cursos WHERE id_curso = ?', [id]);
+// Baja lógica: el curso no se borra de la tabla, pasa a estado 'inactivo' (deja de admitir matrículas).
+// Así se conserva el histórico de matrículas, que además la FK con ON DELETE RESTRICT protege.
+export async function darDeBajaCurso(id) {
+    await pool.query("UPDATE cursos SET estado = 'inactivo' WHERE id_curso = ?", [id]);
 }
 
 // ===== Consultas auxiliares para validar un curso antes de guardarlo =====
-
-// Cuántas matrículas tiene un curso (activas o canceladas): si tiene alguna, no se puede borrar
-export async function contarMatriculasCurso(id) {
-    const filas = await pool.query('SELECT COUNT(*) AS total FROM matriculas WHERE id_curso = ?', [id]);
-    return filas[0].total;
-}
 
 // ¿Hay otro curso con ese nombre? (al editar, se excluye el propio curso; al crear se pasa 0)
 // La comparación no distingue mayúsculas porque la tabla usa el cotejamiento utf8mb4_unicode_ci

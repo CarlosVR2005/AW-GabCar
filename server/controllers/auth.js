@@ -99,21 +99,30 @@ export async function iniciarSesion(req, res) {
             return res.status(401).json({ error: 'Tu cuenta está desactivada. Contacta con el centro.' });
         }
 
-        // Guardar en la sesión del servidor solo los datos que necesitan los middlewares de Carlos
-        req.session.usuario = {
-            id_usuario: usuario.id_usuario,
-            nombre: usuario.nombre,
-            rol: usuario.rol
-        };
-
-        // Responder con los datos públicos (sin contraseña)
-        res.json({ id_usuario: usuario.id_usuario, nombre: usuario.nombre, rol: usuario.rol });
+        // Al iniciar sesión se cambia el identificador de la sesión (regenerate): borra la sesión anterior
+        // de la tabla y crea otra con un id nuevo. Así, si alguien conocía el id de antes (por ejemplo,
+        // nos lo "colocó" en el navegador), no le sirve para entrar con nuestra cuenta ("fijación de sesión").
+        req.session.regenerate((err) => {
+            if (err) {
+                return errorInterno(res, err, 'iniciar sesión');
+            }
+            // Guardar en la sesión del servidor solo los datos que necesitan los middlewares de Carlos
+            req.session.usuario = {
+                id_usuario: usuario.id_usuario,
+                nombre: usuario.nombre,
+                rol: usuario.rol
+            };
+            // Responder con los datos públicos (sin contraseña). Al terminar la respuesta,
+            // express-session guarda la sesión en la tabla sessions.
+            res.json({ id_usuario: usuario.id_usuario, nombre: usuario.nombre, rol: usuario.rol });
+        });
     } catch (err) {
         errorInterno(res, err, 'iniciar sesión');
     }
 }
 
 // ===== POST /api/auth/logout =====
+// destroy() borra la fila de la sesión en la tabla sessions: esa cookie ya no vale para nada
 export async function cerrarSesion(req, res) {
     req.session.destroy((err) => {
         if (err) {

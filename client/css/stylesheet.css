@@ -103,8 +103,31 @@ footer {
     background-color: var(--color-primario);
     color: white;
     text-align: center;
-    padding: 1rem;
+    padding: 2rem 1rem 1rem;
     border-top: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+/* Pie: tres columnas con la información del centro (una debajo de otra en el móvil) */
+footer h2 {
+    color: inherit;
+    margin-bottom: 0.5rem;
+}
+
+footer a {
+    color: white;
+    text-decoration: underline;
+}
+
+footer a:hover {
+    text-decoration-thickness: 2px;
+}
+
+/* Línea final del pie, separada de las columnas */
+.pie-legal {
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.25);
+    font-size: 0.9rem;
 }
 
 /* ===========================

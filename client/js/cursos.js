@@ -1,5 +1,5 @@
 // El catálogo de cursos, los docentes y las aulas se piden al servidor (GET /api/...), que los lee de MariaDB.
-// El admin crea, edita y borra con POST, PUT y DELETE sobre /api/cursos.
+// El admin crea, edita y da de baja con POST, PUT y DELETE sobre /api/cursos (la baja es lógica: estado 'inactivo').
 // mostrarErroresFormulario, mostrarMensaje, rellenarSelect, leerFormulario, etc. vienen de utils.js
 // raiz (la ruta de vuelta a client/, "../" en las páginas de pages/) viene de navbar.js
 // sesionLista y esAdmin vienen de sesion.js
@@ -26,7 +26,7 @@ const tituloModal = document.getElementById('modal-curso-titulo');
 const btnGuardar = formCurso.querySelector('button[type="submit"]');
 const modal = new bootstrap.Modal(modalEl);
 
-// Solo el administrador gestiona (añade, edita y borra); el alumno únicamente consulta.
+// Solo el administrador gestiona (añade, edita y da de baja); el alumno únicamente consulta.
 // Se decide en el arranque (al final del archivo), cuando ya se sabe quién es el usuario.
 let puedeEditar = false;
 
@@ -117,8 +117,9 @@ function crearLinea(etiqueta, valor) {
     return p;
 }
 
-// Pie de la tarjeta: "Ver detalle" para todos; Editar y Borrar solo para el admin
-function crearPie(id_curso) {
+// Pie de la tarjeta: "Ver detalle" para todos; Editar y Dar de baja solo para el admin
+// ("Dar de baja" no aparece si el curso ya está inactivo)
+function crearPie(id_curso, estado) {
     const footer = document.createElement('div');
     footer.className = 'card-footer d-flex gap-2';
 
@@ -135,13 +136,16 @@ function crearPie(id_curso) {
         btnEditar.textContent = 'Editar';
         btnEditar.dataset.id = id_curso;
 
-        const btnBorrar = document.createElement('button');
-        btnBorrar.type = 'button';
-        btnBorrar.className = 'btn btn-sm btn-outline-danger btn-borrar';
-        btnBorrar.textContent = 'Borrar';
-        btnBorrar.dataset.id = id_curso;
+        footer.append(btnEditar);
 
-        footer.append(btnEditar, btnBorrar);
+        if (estado === 'activo') {
+            const btnBaja = document.createElement('button');
+            btnBaja.type = 'button';
+            btnBaja.className = 'btn btn-sm btn-outline-danger btn-baja';
+            btnBaja.textContent = 'Dar de baja';
+            btnBaja.dataset.id = id_curso;
+            footer.append(btnBaja);
+        }
     }
     return footer;
 }
@@ -200,7 +204,7 @@ function crearTarjeta(curso) {
         crearLinea('Plazas', `${plazas - plazas_ocupadas} libres de ${plazas}`)
     );
 
-    card.append(body, crearPie(id_curso));
+    card.append(body, crearPie(id_curso, estado));
     col.append(card);
     return col;
 }
@@ -460,14 +464,14 @@ modalEl.addEventListener('hidden.bs.modal', () => {
 // Al abrir el modal para un curso nuevo se quita el aviso anterior de la página
 modalEl.addEventListener('show.bs.modal', ocultarAviso);
 
-// ===== Borrar y editar: un único listener en el contenedor =====
+// ===== Dar de baja y editar: un único listener en el contenedor =====
 listaCursos.addEventListener('click', (event) => {
     if (!puedeEditar) {
         return;
     }
-    const btnBorrar = event.target.closest('.btn-borrar');
-    if (btnBorrar) {
-        borrarCurso(Number(btnBorrar.dataset.id));
+    const btnBaja = event.target.closest('.btn-baja');
+    if (btnBaja) {
+        darDeBajaCurso(Number(btnBaja.dataset.id));
         return;
     }
 
@@ -482,13 +486,14 @@ buscador.addEventListener('input', (event) => {
     renderCursos();
 });
 
-// DELETE /api/cursos/:id. El servidor responde 409 si el curso tiene matrículas (no se puede borrar).
-async function borrarCurso(id) {
+// DELETE /api/cursos/:id. Baja lógica: el servidor no borra el curso, lo pone 'inactivo'.
+// El curso sigue en el catálogo (con la etiqueta "inactivo") y se puede volver a activar desde Editar.
+async function darDeBajaCurso(id) {
     const curso = cursos.find(c => c.id_curso === id);
     if (!curso) {
         return;
     }
-    if (!confirm(`¿Borrar el curso "${curso.nombre}"?`)) {
+    if (!confirm(`¿Dar de baja el curso "${curso.nombre}"? Dejará de admitir matrículas nuevas. Podrás volver a activarlo desde Editar.`)) {
         return;
     }
 
@@ -499,7 +504,7 @@ async function borrarCurso(id) {
             mostrarMensaje(aviso, 'danger', resultado.error);
             return;
         }
-        cursos = cursos.filter(c => c.id_curso !== id);
+        curso.estado = 'inactivo';   // el curso no desaparece: se vuelve a pintar con la etiqueta "inactivo"
         renderCursos();
         mostrarMensaje(aviso, 'success', resultado.mensaje);
     } catch (err) {
@@ -523,7 +528,7 @@ function abrirEdicion(id) {
 
 // ===== Arranque =====
 // Primero se espera a saber quién es el usuario (sesion.js lo pregunta al servidor):
-// solo el admin ve el botón "Añadir curso" y los botones de editar y borrar de las tarjetas.
+// solo el admin ve el botón "Añadir curso" y los botones de editar y dar de baja de las tarjetas.
 sesionLista.then(() => {
     puedeEditar = esAdmin();
     document.getElementById('btn-nuevo').classList.toggle('d-none', !puedeEditar);

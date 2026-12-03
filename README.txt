@@ -43,6 +43,8 @@ Paso 2. Crear la base de datos con los scripts oficiales
   Los scripts están en server/data/ y se importan EN ESTE ORDEN:
     1) aw_practica.sql   (crea la base de datos aw_practica y las tablas)
     2) aw_datos.sql      (carga los datos iniciales)
+  La tabla de sesiones (sessions) la crea el servidor al arrancar si no
+  existe; el script server/data/aw_sesiones.sql es opcional.
 
   Con phpMyAdmin (http://localhost/phpmyadmin):
     - Pestaña "Importar" > elegir server/data/aw_practica.sql > "Importar".
@@ -133,8 +135,9 @@ Alumno:
 
 Administrador:
   - Panel de administración con un resumen (matrículas, usuarios, cursos).
-  - Gestión de cursos: alta, edición y borrado (un curso con matrículas no
-    se puede borrar; se puede poner como inactivo).
+  - Gestión de cursos: alta, edición y baja lógica (un curso nunca se borra
+    de la base de datos: "Dar de baja" lo pone inactivo y deja de admitir
+    matrículas; se puede volver a activar desde Editar).
   - Consulta de usuarios (sin contraseñas).
   - Gestión de matrículas: ver todas, filtrar por estado, cancelar y
     reactivar.
@@ -164,11 +167,12 @@ alumno y curso) se comprueban en el servidor, no solo en la interfaz.
       ├── .env.example         plantilla de configuración (copiar como .env)
       ├── prueba-db.js         comprueba la conexión con MariaDB
       ├── config/db.js         pool de conexiones a MariaDB
+      ├── config/almacen-sesiones.js  guarda las sesiones en la tabla sessions
       ├── middlewares/auth.js  requiereLogin, requiereAdmin, requiereAlumno
       ├── routes/              qué URL y método atiende cada función
       ├── controllers/         validan la petición y responden en JSON
       ├── models/              consultas SQL parametrizadas
-      └── data/                aw_practica.sql y aw_datos.sql
+      └── data/                aw_practica.sql, aw_datos.sql y aw_sesiones.sql
 
 Cada petición sigue el recorrido: ruta > middleware de permisos >
 controlador (valida) > modelo (SQL) > respuesta JSON.
@@ -189,8 +193,9 @@ controlador (valida) > modelo (SQL) > respuesta JSON.
   GET     /api/cursos/:id             con sesión        detalle y plazas
   POST    /api/cursos                 admin             alta de curso
   PUT     /api/cursos/:id             admin             modificación
-  DELETE  /api/cursos/:id             admin             borrado (409 si tiene
-                                                        matrículas)
+  DELETE  /api/cursos/:id             admin             baja lógica: estado
+                                                        'inactivo' (409 si ya
+                                                        estaba de baja)
   GET     /api/docentes(/:id)         con sesión        docentes y sus cursos
   GET     /api/aulas(/:id)            con sesión        aulas
   GET     /api/usuarios               admin             usuarios (sin password)

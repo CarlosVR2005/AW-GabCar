@@ -2,8 +2,8 @@
 // Toda la validación se repite aquí aunque el navegador ya la haga: la del cliente se puede saltar
 // (desde la consola o con Thunder Client), así que la que de verdad protege los datos es esta.
 import {
-    obtenerCursos, obtenerCursoPorId, crearCurso, actualizarCurso, borrarCurso,
-    contarMatriculasCurso, existeOtroCursoConNombre, obtenerDocente, obtenerAula
+    obtenerCursos, obtenerCursoPorId, crearCurso, actualizarCurso, darDeBajaCurso,
+    existeOtroCursoConNombre, obtenerDocente, obtenerAula
 } from '../models/cursos.js';
 
 const ESTADOS_CURSO = ['activo', 'inactivo'];
@@ -207,7 +207,8 @@ export async function modificarCurso(req, res) {
     }
 }
 
-// DELETE /api/cursos/:id  → 200, 404 si no existe o 409 si tiene matrículas
+// DELETE /api/cursos/:id  → baja lógica: 200, 404 si no existe o 409 si ya estaba dado de baja.
+// Nunca se borra la fila: el curso pasa a 'inactivo' y conserva sus matrículas.
 export async function eliminarCurso(req, res) {
     const id = leerId(req, res);
     if (id === null) {
@@ -218,15 +219,12 @@ export async function eliminarCurso(req, res) {
         if (!curso) {
             return res.status(404).json({ error: 'El curso no existe.' });
         }
-        // Integridad: un curso con matrículas (aunque estén canceladas) no se borra; se puede desactivar
-        if (await contarMatriculasCurso(id) > 0) {
-            return res.status(409).json({
-                error: `No se puede borrar "${curso.nombre}" porque tiene matrículas. Puedes ponerlo como inactivo.`
-            });
+        if (curso.estado === 'inactivo') {
+            return res.status(409).json({ error: `El curso "${curso.nombre}" ya está dado de baja.` });
         }
-        await borrarCurso(id);
-        res.json({ mensaje: `Curso "${curso.nombre}" eliminado.` });
+        await darDeBajaCurso(id);
+        res.json({ mensaje: `Curso "${curso.nombre}" dado de baja. Ya no admite matrículas nuevas.` });
     } catch (err) {
-        errorInterno(res, err, 'borrar el curso');
+        errorInterno(res, err, 'dar de baja el curso');
     }
 }

@@ -10,6 +10,7 @@ import rutasAuth      from './routes/auth.js';
 import rutasMatriculas from './routes/matriculas.js';
 import rutasUsuarios  from './routes/usuarios.js';
 import { revalidarSesion } from './middlewares/auth.js';
+import { AlmacenSesionesMariaDB } from './config/almacen-sesiones.js';
 
 const app = express();
 const PUERTO = 3000;
@@ -17,10 +18,21 @@ const PUERTO = 3000;
 // Middleware: convierte el cuerpo JSON de las peticiones en req.body
 app.use(express.json());
 
-// Sesiones en el servidor (no en localStorage): el secreto viene del .env
+// Sesiones en el servidor (no en localStorage), guardadas en la tabla 'sessions' de MariaDB.
+// Al arrancar se crea la tabla si no existe. Si falla (por ejemplo, MariaDB está apagado), el servidor
+// arranca igualmente y las peticiones que usen la base de datos responderán con error 500.
+const almacenSesiones = new AlmacenSesionesMariaDB();
+try {
+    await almacenSesiones.preparar();
+} catch (err) {
+    console.error('No se ha podido preparar la tabla sessions:', err.code ?? err.name);
+}
+
+// store: dónde se guardan las sesiones (nuestra tabla); el secreto para firmar la cookie viene del .env
 // resave: false  → no guarda la sesión si no cambió
 // saveUninitialized: false → no crea sesión para peticiones sin datos de sesión (buena práctica)
 app.use(session({
+    store: almacenSesiones,
     secret: process.env.SESSION_SECRET,
     resave: false,
     saveUninitialized: false,
