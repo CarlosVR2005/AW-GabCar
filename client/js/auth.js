@@ -127,10 +127,11 @@ if (formLogin) {
         const email    = formLogin.elements.email.value.trim().toLowerCase();
         const password = formLogin.elements.password.value;
 
-        // Validación en cliente (solo campos vacíos)
+        // Validación en cliente: campos vacíos y formato del correo (la misma función que el registro)
         const errores = {};
-        if (email === '') {
-            errores.email = 'Introduce tu correo electrónico.';
+        const eEmail = validarEmailCliente(email, formLogin);
+        if (eEmail) {
+            errores.email = eEmail;
         }
         if (password === '') {
             errores.password = 'Introduce tu contraseña.';
