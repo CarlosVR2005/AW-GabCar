@@ -1,5 +1,6 @@
 // ===== Servidor Express: punto de entrada del backend =====
-// Arranca con "npm start" (o "npm run dev" para que se reinicie al guardar) desde la carpeta server/.
+// Arranca con "node app.js" o "npm start" (o "npm run dev" para que se reinicie al guardar) desde la carpeta server/.
+import './config/env.js';   // lo primero: carga el .env antes de que nada use sus datos
 import express from 'express';
 import session from 'express-session';
 import { fileURLToPath } from 'node:url';

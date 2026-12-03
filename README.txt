@@ -25,7 +25,8 @@ dirección: http://localhost:3000
  1. REQUISITOS
 -------------------------------------------------------------------------------
 
-  - Node.js 20.6 o posterior (hace falta por la opción --env-file).
+  - Node.js 20.12 o posterior (el servidor lee él mismo el archivo .env;
+    con Node 20.6 a 20.11 hay que arrancar con "npm start").
     Comprobar con:  node -v
   - XAMPP con MySQL/MariaDB arrancado (y Apache para usar phpMyAdmin).
   - Un navegador actual (Chrome, Firefox o Edge).
@@ -59,12 +60,9 @@ Paso 2. Crear la base de datos con los scripts oficiales
   limpio (aw_practica.sql no borra nada):
     DROP DATABASE aw_practica;
 
-Paso 3. Crear el archivo de configuración .env
-  En la carpeta server/, copiar el archivo .env.example con el nombre .env
-    Windows (cmd):         copy .env.example .env
-    PowerShell / Linux:    cp .env.example .env
-
-  Contenido de .env:
+Paso 3. Revisar el archivo de configuración server/.env
+  El archivo .env ya viene incluido en la entrega, con los valores de una
+  instalación de XAMPP por defecto:
     DB_HOST=localhost
     DB_USER=root
     DB_PASS=                     (vacío con la instalación por defecto de XAMPP)
@@ -84,6 +82,8 @@ Paso 5. (Opcional) Comprobar la conexión con la base de datos
   "Conexión con MariaDB correcta."
 
 Paso 6. Arrancar el servidor
+  Desde la carpeta server/, cualquiera de las dos formas:
+    node app.js
     npm start
   Aparece "Servidor escuchando en http://localhost:3000".
   (Durante el desarrollo se puede usar "npm run dev", que reinicia el
@@ -164,8 +164,10 @@ alumno y curso) se comprueban en el servidor, no solo en la interfaz.
   └── server/                  backend
       ├── app.js               punto de entrada: Express, sesión, rutas
       ├── package.json         dependencias y scripts (start, dev, prueba-db)
-      ├── .env.example         plantilla de configuración (copiar como .env)
+      ├── .env                 configuración de la base de datos (incluido)
+      ├── .env.example         plantilla del .env con los valores por defecto
       ├── prueba-db.js         comprueba la conexión con MariaDB
+      ├── config/env.js        carga server/.env al arrancar
       ├── config/db.js         pool de conexiones a MariaDB
       ├── config/almacen-sesiones.js  guarda las sesiones en la tabla sessions
       ├── middlewares/auth.js  requiereLogin, requiereAdmin, requiereAlumno
@@ -236,12 +238,14 @@ MySQL no arranca en XAMPP (puerto 3306 ocupado)
 "node: bad option: --env-file"
   La versión de Node es anterior a la 20.6. Instalar una versión LTS actual.
 
-Error "secret option required for sessions"
-  Falta SESSION_SECRET en server/.env.
+Error "secret option required for sessions" o aviso
+"express-session deprecated req.secret"
+  Falta SESSION_SECRET en server/.env, o no se encuentra el archivo .env.
 
 El puerto 3000 ya está en uso
   Cerrar el otro programa que lo use (por ejemplo otra copia del servidor
   abierta en otra terminal).
 
-Hay que volver a iniciar sesión después de reiniciar el servidor
-  Es normal: las sesiones se guardan en la memoria del servidor.
+Las sesiones abiertas se mantienen al reiniciar el servidor
+  Es normal: se guardan en la tabla sessions de MariaDB y caducan solas a
+  las 8 horas (o al cerrar sesión).

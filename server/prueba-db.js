@@ -1,6 +1,7 @@
 // ===== Prueba de la conexión a MariaDB =====
-// Ejecutar desde server/ con: npm run prueba-db
+// Ejecutar desde server/ con: npm run prueba-db  (o: node prueba-db.js)
 // Si todo va bien, muestra cuántas filas hay en cada tabla del modelo oficial.
+import './config/env.js';   // lo primero: carga el .env antes de crear el pool
 import pool from './config/db.js';
 
 const TABLAS = ['usuarios', 'docentes', 'aulas', 'cursos', 'matriculas'];
