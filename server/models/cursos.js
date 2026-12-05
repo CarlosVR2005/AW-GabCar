@@ -17,18 +17,19 @@ const SELECT_CURSOS = `
 
 // Catálogo: todos los cursos, ordenados por fecha de inicio
 export async function obtenerCursos() {
-    return await pool.query(`${SELECT_CURSOS} ORDER BY c.fecha_inicio`);
+    const [filas] = await pool.query(`${SELECT_CURSOS} ORDER BY c.fecha_inicio`);
+    return filas;
 }
 
 // Un curso por su id (o undefined si no existe)
 export async function obtenerCursoPorId(id) {
-    const filas = await pool.query(`${SELECT_CURSOS} WHERE c.id_curso = ?`, [id]);
+    const [filas] = await pool.query(`${SELECT_CURSOS} WHERE c.id_curso = ?`, [id]);
     return filas[0];
 }
 
 // Alta: devuelve el id que MariaDB le ha dado al curso nuevo
 export async function crearCurso(curso) {
-    const resultado = await pool.query(
+    const [resultado] = await pool.query(
         `INSERT INTO cursos (id_docente, id_aula, nombre, descripcion, fecha_inicio, fecha_fin,
                              horario, plazas, imagen, estado)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
@@ -61,7 +62,7 @@ export async function darDeBajaCurso(id) {
 // ¿Hay otro curso con ese nombre? (al editar, se excluye el propio curso; al crear se pasa 0)
 // La comparación no distingue mayúsculas porque la tabla usa el cotejamiento utf8mb4_unicode_ci
 export async function existeOtroCursoConNombre(nombre, idExcluido) {
-    const filas = await pool.query(
+    const [filas] = await pool.query(
         'SELECT COUNT(*) AS total FROM cursos WHERE nombre = ? AND id_curso <> ?',
         [nombre, idExcluido]
     );
@@ -70,12 +71,12 @@ export async function existeOtroCursoConNombre(nombre, idExcluido) {
 
 // Devuelve el docente (para comprobar que está activo) o undefined si no existe
 export async function obtenerDocente(id) {
-    const filas = await pool.query('SELECT id_docente, activo FROM docentes WHERE id_docente = ?', [id]);
+    const [filas] = await pool.query('SELECT id_docente, activo FROM docentes WHERE id_docente = ?', [id]);
     return filas[0];
 }
 
 // Devuelve el aula (para comprobar su estado y su capacidad) o undefined si no existe
 export async function obtenerAula(id) {
-    const filas = await pool.query('SELECT id_aula, nombre, capacidad, estado FROM aulas WHERE id_aula = ?', [id]);
+    const [filas] = await pool.query('SELECT id_aula, nombre, capacidad, estado FROM aulas WHERE id_aula = ?', [id]);
     return filas[0];
 }

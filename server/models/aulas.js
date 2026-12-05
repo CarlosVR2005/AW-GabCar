@@ -8,11 +8,12 @@ const SELECT_AULAS = `
 
 // Todas las aulas, ordenadas por nombre
 export async function obtenerAulas() {
-    return await pool.query(`${SELECT_AULAS} ORDER BY a.nombre`);
+    const [filas] = await pool.query(`${SELECT_AULAS} ORDER BY a.nombre`);
+    return filas;
 }
 
 // Un aula por su id (o undefined si no existe)
 export async function obtenerAulaPorId(id) {
-    const filas = await pool.query(`${SELECT_AULAS} WHERE a.id_aula = ?`, [id]);
+    const [filas] = await pool.query(`${SELECT_AULAS} WHERE a.id_aula = ?`, [id]);
     return filas[0];
 }

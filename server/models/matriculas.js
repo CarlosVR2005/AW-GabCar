@@ -3,7 +3,7 @@ import pool from '../config/db.js';
 
 // Matrículas de un alumno concreto, con el nombre del curso
 export async function obtenerMatriculasDeUsuario(id_usuario) {
-    return await pool.query(
+    const [filas] = await pool.query(
         `SELECT m.id_matricula, m.id_curso, m.fecha_matricula, m.estado,
                 c.nombre AS nombre_curso
          FROM matriculas m
@@ -12,6 +12,7 @@ export async function obtenerMatriculasDeUsuario(id_usuario) {
          ORDER BY m.fecha_matricula DESC`,
         [id_usuario]
     );
+    return filas;
 }
 
 // Cancela una matrícula: UPDATE estado = 'cancelada' (nunca DELETE)
@@ -32,7 +33,7 @@ export async function cancelarMatricula(id_matricula) {
 
 // Bloquea el curso y comprueba que existe, está activo y tiene plazas libres. Devuelve el motivo del fallo o null.
 async function comprobarCursoConPlazas(conn, id_curso) {
-    const cursos = await conn.query(
+    const [cursos] = await conn.query(
         'SELECT estado, plazas FROM cursos WHERE id_curso = ? FOR UPDATE',
         [id_curso]
     );
@@ -42,7 +43,7 @@ async function comprobarCursoConPlazas(conn, id_curso) {
     if (cursos[0].estado !== 'activo') {
         return 'CURSO_INACTIVO';
     }
-    const filas = await conn.query(
+    const [filas] = await conn.query(
         "SELECT COUNT(*) AS ocupadas FROM matriculas WHERE id_curso = ? AND estado = 'activa'",
         [id_curso]
     );
@@ -54,7 +55,7 @@ async function comprobarCursoConPlazas(conn, id_curso) {
 
 // Comprueba que el usuario existe, está activo y es alumno
 async function usuarioPuedeMatricularse(conn, id_usuario) {
-    const usuarios = await conn.query(
+    const [usuarios] = await conn.query(
         'SELECT rol, activo FROM usuarios WHERE id_usuario = ?',
         [id_usuario]
     );
@@ -80,7 +81,7 @@ export async function crearMatricula(id_usuario, id_curso) {
             return { motivo: 'USUARIO_NO_VALIDO' };
         }
 
-        const existentes = await conn.query(
+        const [existentes] = await conn.query(
             'SELECT estado FROM matriculas WHERE id_usuario = ? AND id_curso = ?',
             [id_usuario, id_curso]
         );
@@ -94,13 +95,13 @@ export async function crearMatricula(id_usuario, id_curso) {
             return { motivo: 'SIN_PLAZAS' };
         }
 
-        const resultado = await conn.query(
+        const [resultado] = await conn.query(
             'INSERT INTO matriculas (id_usuario, id_curso) VALUES (?, ?)',
             [id_usuario, id_curso]
         );
         await conn.commit();
-        // insertId llega como BigInt; se pasa a número normal para poder enviarlo en JSON
-        return { id_matricula: Number(resultado.insertId) };
+        // insertId: el id que MariaDB ha dado a la matrícula nueva
+        return { id_matricula: resultado.insertId };
     } catch (err) {
         if (conn) {
             await conn.rollback();
@@ -120,7 +121,7 @@ export async function reactivarMatricula(id_matricula) {
         conn = await pool.getConnection();
         await conn.beginTransaction();
 
-        const matriculas = await conn.query(
+        const [matriculas] = await conn.query(
             'SELECT id_usuario, id_curso, estado FROM matriculas WHERE id_matricula = ? FOR UPDATE',
             [id_matricula]
         );
@@ -164,7 +165,7 @@ export async function reactivarMatricula(id_matricula) {
 
 // Devuelve una matrícula por su id (para comprobar que pertenece al alumno)
 export async function obtenerMatriculaPorId(id_matricula) {
-    const filas = await pool.query(
+    const [filas] = await pool.query(
         'SELECT id_matricula, id_usuario, id_curso, estado FROM matriculas WHERE id_matricula = ?',
         [id_matricula]
     );
@@ -186,5 +187,6 @@ export async function obtenerTodasLasMatriculas(estado) {
         parametros.push(estado);
     }
     sql += ' ORDER BY m.fecha_matricula DESC';
-    return await pool.query(sql, parametros);
+    const [filas] = await pool.query(sql, parametros);
+    return filas;
 }

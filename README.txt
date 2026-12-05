@@ -15,7 +15,7 @@ Tecnologías:
   - Frontend: HTML, CSS (Bootstrap 5) y JavaScript, con Fetch y JSON.
   - Backend:  Node.js + Express 4 (API REST) con sesiones en el servidor
               (express-session).
-  - Base de datos: MariaDB (XAMPP), librería "mariadb" de Node.
+  - Base de datos: MariaDB (XAMPP), conector "mysql2" de Node.
 
 Express sirve también el frontend, así que la web y la API están en la misma
 dirección: http://localhost:3000

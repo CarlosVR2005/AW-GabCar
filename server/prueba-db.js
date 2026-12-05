@@ -9,7 +9,7 @@ const TABLAS = ['usuarios', 'docentes', 'aulas', 'cursos', 'matriculas'];
 try {
     for (const tabla of TABLAS) {
         // El nombre de una tabla no puede ir como parámetro (?); aquí sale de la lista fija de arriba
-        const filas = await pool.query(`SELECT COUNT(*) AS total FROM ${tabla}`);
+        const [filas] = await pool.query(`SELECT COUNT(*) AS total FROM ${tabla}`);
         console.log(`${tabla}: ${filas[0].total} filas`);
     }
     console.log('Conexión con MariaDB correcta.');

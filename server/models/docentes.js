@@ -16,21 +16,23 @@ const SELECT_CURSOS_DOCENTE = `
 
 // Todos los docentes, cada uno con su array 'cursos'
 export async function obtenerDocentes() {
-    const docentes = await pool.query(`${SELECT_DOCENTES} ORDER BY d.nombre`);
+    const [docentes] = await pool.query(`${SELECT_DOCENTES} ORDER BY d.nombre`);
     // Enriquecer cada docente con sus cursos (una consulta por docente, lista pequeña)
     for (const docente of docentes) {
-        docente.cursos = await pool.query(SELECT_CURSOS_DOCENTE, [docente.id_docente]);
+        const [cursos] = await pool.query(SELECT_CURSOS_DOCENTE, [docente.id_docente]);
+        docente.cursos = cursos;
     }
     return docentes;
 }
 
 // Un docente por su id, con sus cursos (o undefined si no existe)
 export async function obtenerDocentePorId(id) {
-    const filas = await pool.query(`${SELECT_DOCENTES} WHERE d.id_docente = ?`, [id]);
+    const [filas] = await pool.query(`${SELECT_DOCENTES} WHERE d.id_docente = ?`, [id]);
     if (!filas[0]) {
         return undefined;
     }
     const docente = filas[0];
-    docente.cursos = await pool.query(SELECT_CURSOS_DOCENTE, [id]);
+    const [cursos] = await pool.query(SELECT_CURSOS_DOCENTE, [id]);
+    docente.cursos = cursos;
     return docente;
 }
